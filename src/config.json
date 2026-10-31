@@ -1,8 +1,11 @@
 {
-    "high":15,
-    "width":15,
-    #hkdnld
-    "#kfjdkfkd":20,
-    "seed":42,
-    #zrzban
+    "levels":[1, 2, 3],
+    "lives":3,
+    "difficulty":"normal",
+    "seed":42
 }
+// model_config = ConfigDict(extra="forbid")
+// levels: list[int]
+// lives:int
+// // difficulty:Literal["normal", "hardcore"]
+// seed:int
