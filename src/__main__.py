@@ -3,6 +3,7 @@ from rich import print
 from .mazegenerator.mazegenerator import MazeGenerator
 import commentjson
 from .validation import ConfigValidator
+from .amazeing_printer import print_maze
 
 def get_config(config: str):
     try:
@@ -16,12 +17,13 @@ def get_config(config: str):
 def get_maze(config: Dict):
     size = (15, 15)
     seed = (config.get("seed", 42))
-    return MazeGenerator(size=size, seed=seed)
+    return MazeGenerator(size=size, seed=seed).generate()
 
 def main():
     config: Dict = get_config("src/config.json")
     print(config)
     maze = get_maze(config)
+    print_maze(MazeGenerator((15,15)))
 
 if __name__ == "__main__":
 
