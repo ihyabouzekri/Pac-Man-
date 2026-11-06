@@ -1,4 +1,4 @@
-from .mazegenerator import MazeGenerator
+from mazegenerator import MazeGenerator
 
 def print_maze(maze_obj: MazeGenerator) -> None:
     maze = maze_obj.maze

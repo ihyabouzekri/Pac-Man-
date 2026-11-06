@@ -1,0 +1,1 @@
+# should check argv and take only a json file (file that has .json extention)
