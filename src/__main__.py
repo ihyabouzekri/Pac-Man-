@@ -1,5 +1,4 @@
 from bfs import pathfinding
-from ai import MazeRenderer
 from mazegenerator import MazeGenerator
 import commentjson
 from .validation import ConfigValidator
@@ -30,8 +29,7 @@ class Maze:
                      ) -> list[list[int]]:
         maze_obj = MazeGenerator(
                     size=(width, height), seed=config.get("seed", 42))
-        print(config.get("seed", 42))
-        print(maze_obj.maze)
+        print()
         maze_obj.generate()
         return maze_obj.maze
 
@@ -56,17 +54,20 @@ class Maze:
                 if cell & W and x != 0 and self.maze[y][x - 1] != 15:
                     screen.blit(self.vertical, (px, py))
                 if x == len(row) - 1:
-                    screen.blit(self.full, (px, py))
+                    screen.blit(self.full, (px + cell_size, py))
                 if y == len(self.maze) - 1:
-                    screen.blit(self.full, (px, py))
+                    screen.blit(self.full, (px, py + cell_size))
                 if y == 0:
-                    screen.blit(self.full, (px - cell_size, py - cell_size))
+                    screen.blit(self.full, (px, py - cell_size))
                 if x == 0:
-                    screen.blit(self.full, (px - cell_size, py - cell_size))
+                    screen.blit(self.full, (px - cell_size, py))
 
                 # corners, drawn last so they cover the ends of the walls
-        screen.blit(self.full, ((len(self.maze[0])) * cell_size, 0))
-        screen.blit(self.full, (0, (len(self.maze)) * cell_size))
+        screen.blit(self.full, (len(self.maze[0]) * cell_size + cell_size, 0))
+        screen.blit(self.full, (0, 0))
+        screen.blit(self.full, (0, len(self.maze) * cell_size + cell_size))
+        screen.blit(self.full, (len(self.maze[0]) * cell_size + cell_size, len(self.maze) * cell_size + cell_size))
+
 
 class Engine:
 
@@ -79,7 +80,7 @@ class Engine:
     def prepare_display(self):
         pygame.init()
         self.screen = pygame.display.set_mode(
-            ((self.width * self.cell_size) + (self.cell_size), (self.height * self.cell_size) + (self.cell_size)))
+            ((self.width * self.cell_size) + (self.cell_size * 2), (self.height * self.cell_size) + (self.cell_size * 2)))
         pygame.display.set_caption("My Pygame Window")
         self.maze.load_images()
 
@@ -87,17 +88,15 @@ class Engine:
         self.screen.fill((10, 5, 5))
         self.maze.draw_maze(self.screen, self.cell_size)
 
+
 def main():
     config = get_config(sys.argv[1])
-    print(config["seed"])
     engine = Engine(config)
 
-    print((pathfinding(engine.maze.maze, (0,0), (19, 19))))
     engine.prepare_display()
 
     UPDATE_SCREEN = pygame.USEREVENT
     pygame.time.set_timer(UPDATE_SCREEN, 300)
-    rendrer = MazeRenderer(engine.maze.maze)
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
