@@ -1,9 +1,9 @@
-from bfs import pathfinding
 from mazegenerator import MazeGenerator
 import commentjson
 from .validation import ConfigValidator
 import sys
 import pygame
+from player import Player
 
 
 def get_config(config: str) -> dict:
@@ -34,11 +34,16 @@ class Maze:
         return maze_obj.maze
 
     def load_images(self):
-        self.horizontal = pygame.image.load("graphics/horizontal.png").convert_alpha()
-        self.horizontal_end = pygame.image.load("graphics/horizontal_end.png").convert_alpha()
-        self.vertical = pygame.image.load("graphics/vertical.png").convert_alpha()
-        self.vertical_end = pygame.image.load("graphics/vertical_end.png").convert_alpha()
-        self.full = pygame.image.load("graphics/full.png").convert_alpha()
+        self.horizontal = pygame.image.load(
+            "graphics/walls/horizontal.png").convert_alpha()
+        self.horizontal_end = pygame.image.load(
+            "graphics/walls/horizontal_end.png").convert_alpha()
+        self.vertical = pygame.image.load(
+            "graphics/walls/vertical.png").convert_alpha()
+        self.vertical_end = pygame.image.load(
+            "graphics/walls/vertical_end.png").convert_alpha()
+        self.full = pygame.image.load(
+            "graphics/walls/full.png").convert_alpha()
 
     def draw_maze(self, screen, cell_size: int):
         for y, row in enumerate(self.maze):
@@ -66,7 +71,9 @@ class Maze:
         screen.blit(self.full, (len(self.maze[0]) * cell_size + cell_size, 0))
         screen.blit(self.full, (0, 0))
         screen.blit(self.full, (0, len(self.maze) * cell_size + cell_size))
-        screen.blit(self.full, (len(self.maze[0]) * cell_size + cell_size, len(self.maze) * cell_size + cell_size))
+        screen.blit(self.full, (
+            len(self.maze[0]) * cell_size + cell_size,
+            len(self.maze) * cell_size + cell_size))
 
 
 class Engine:
@@ -76,17 +83,20 @@ class Engine:
         self.width = 20
         self.height = 20
         self.maze = Maze(config, self.width, self.height)
+        self.player = Player(self.maze.maze)
 
     def prepare_display(self):
         pygame.init()
         self.screen = pygame.display.set_mode(
-            ((self.width * self.cell_size) + (self.cell_size * 2), (self.height * self.cell_size) + (self.cell_size * 2)))
+            ((self.width * self.cell_size) + (self.cell_size * 2),
+             (self.height * self.cell_size) + (self.cell_size * 2)))
         pygame.display.set_caption("My Pygame Window")
         self.maze.load_images()
 
     def draw_elements(self):
         self.screen.fill((10, 5, 5))
         self.maze.draw_maze(self.screen, self.cell_size)
+        self.player.draw_player(self.screen, self.cell_size)
 
 
 def main():
@@ -96,14 +106,17 @@ def main():
     engine.prepare_display()
 
     UPDATE_SCREEN = pygame.USEREVENT
-    pygame.time.set_timer(UPDATE_SCREEN, 300)
+    pygame.time.set_timer(UPDATE_SCREEN, 400)
     while True:
-        for event in pygame.event.get():
+        for event in pygame.event.get():  # does this anything to do with condition varaibel and mutex of queue?
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
             if event.type == UPDATE_SCREEN:
                 engine.draw_elements()
+                engine.player.move()
+            if event.type == pygame.KEYDOWN:
+                engine.player.change_direction(event)
 
         pygame.display.update()
 
