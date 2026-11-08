@@ -1,3 +1,5 @@
+from bfs import pathfinding
+from ai import MazeRenderer
 from mazegenerator import MazeGenerator
 import commentjson
 from .validation import ConfigValidator
@@ -28,6 +30,8 @@ class Maze:
                      ) -> list[list[int]]:
         maze_obj = MazeGenerator(
                     size=(width, height), seed=config.get("seed", 42))
+        print(config.get("seed", 42))
+        print(maze_obj.maze)
         maze_obj.generate()
         return maze_obj.maze
 
@@ -83,15 +87,17 @@ class Engine:
         self.screen.fill((10, 5, 5))
         self.maze.draw_maze(self.screen, self.cell_size)
 
-
 def main():
     config = get_config(sys.argv[1])
+    print(config["seed"])
     engine = Engine(config)
 
+    print((pathfinding(engine.maze.maze, (0,0), (19, 19))))
     engine.prepare_display()
 
     UPDATE_SCREEN = pygame.USEREVENT
     pygame.time.set_timer(UPDATE_SCREEN, 300)
+    rendrer = MazeRenderer(engine.maze.maze)
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
