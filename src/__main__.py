@@ -29,8 +29,7 @@ class Maze:
                      ) -> list[list[int]]:
         maze_obj = MazeGenerator(
                     size=(width, height), seed=config.get("seed", 42))
-        print(config.get("seed", 42))
-        print(maze_obj.maze)
+
         maze_obj.generate()
         return maze_obj.maze
 
@@ -98,7 +97,6 @@ def main():
     config = get_config(sys.argv[1])
     engine = Engine(config)
 
-    print((pathfinding(engine.maze.maze, (0, 0), (19, 19))))
     engine.prepare_display()
 
     UPDATE_SCREEN = pygame.USEREVENT
