@@ -1,32 +1,29 @@
+from pygame import Vector2
+import pygame
+
+
 class Player:
-    def __init__(self, lives: int, respawn: tuple[int, int],
-                 grid: list[list[int]]):
-        self.x, self.y = respawn
+    def __init__(self, grid: list[list[int]],
+                 lives: int = 3,
+                 respawn: Vector2 = Vector2(9, 9)):
+        self.coord = respawn
         self.lives = lives
         self.score = 0
-        self.grid = grid
-
-    def move_up(self):
-        # Check if the North wall bit (1) is NOT set
-        if self.y > 0 and (self.grid[self.y][self.x] & 1) == 0:
-            self.y -= 1
-
-    def move_right(self):
-        # Check if the East wall bit (2) is NOT set
-        if self.x < len(self.grid[0]
-                        ) - 1 and (self.grid[self.y][self.x] & 2) == 0:
-            self.x += 1
-
-    def move_down(self):
-        # Check if the South wall bit (4) is NOT set
-        if self.y < len(self.grid
-                        ) - 1 and (self.grid[self.y][self.x] & 4) == 0:
-            self.y += 1
-
-    def move_left(self):
-        # Check if the West wall bit (8) is NOT set
-        if self.x > 0 and (self.grid[self.y][self.x] & 8) == 0:
-            self.x -= 1
+        self.grid = grid  # The player needs access to the grid to check walls
+        self.move_direction = Vector2(1, 0)
+        self.pac_down_left = pygame.image.load(
+            "graphics/pac_man/pac_down_left.png")
+        self.pac_down_right = pygame.image.load(
+            "graphics/pac_man/pac_down_right.png")
+        self.pac_left = pygame.image.load(
+            "graphics/pac_man/pac_left.png")
+        self.pac_right = pygame.image.load(
+                    "graphics/pac_man/pac_right.png")
+        self.pac_up_right = pygame.image.load(
+            "graphics/pac_man/pac_up_right.png")
+        self.pac_up_left = pygame.image.load(
+            "graphics/pac_man/pac_up_left.png")
+        self.facing_right = True
 
     def lose_life(self):
         if self.lives > 0:
@@ -36,3 +33,65 @@ class Player:
 
     def add2score(self, score: int):
         self.score += score
+
+    def change_direction(self, event):
+        x = int(self.coord.x)
+        y = int(self.coord.y)
+        grid = self.grid
+
+        if event.key == pygame.K_UP:
+            if not grid[y][x] & 1 and y > 0:
+                self.move_direction = Vector2(0, -1)
+
+        elif event.key == pygame.K_DOWN:
+            if not grid[y][x] & 4 and y < len(grid) - 1:
+                self.move_direction = Vector2(0, 1)
+
+        elif event.key == pygame.K_RIGHT:
+            if not grid[y][x] & 2 and x < len(grid[0]) - 1:
+                self.move_direction = Vector2(1, 0)
+
+        elif event.key == pygame.K_LEFT:
+            if not grid[y][x] & 8 and x > 0:
+                self.move_direction = Vector2(-1, 0)
+
+    def move(self):
+        """Move one cell in move_direction if there is no wall in the way.
+        Call this on a timer (e.g. every 150 ms), not every frame."""
+        x, y = int(self.coord.x), int(self.coord.y)
+        grid = self.grid
+        d = self.move_direction
+
+        if d.x > 0:    # right
+            blocked = grid[y][x] & 2 or x >= len(grid[0]) - 1
+        elif d.x < 0:  # left
+            blocked = grid[y][x] & 8 or x <= 0
+        elif d.y < 0:  # up
+            blocked = grid[y][x] & 1 or y <= 0
+        else:          # down
+            blocked = grid[y][x] & 4 or y >= len(grid) - 1
+
+        if not blocked:
+            self.coord += d
+
+        # remember which way we face horizontally (for up/down sprites)
+        if d.x != 0:
+            self.facing_right = d.x > 0
+
+    def draw_player(self, screen, cell_size):
+        d = self.move_direction
+
+        if d.x > 0:
+            image = self.pac_right
+        elif d.x < 0:
+            image = self.pac_left
+        elif d.y < 0:
+            image = self.pac_up_right if self.facing_right else self.pac_up_left
+        else:
+            image = self.pac_down_right if self.facing_right else self.pac_down_left
+
+        image = pygame.transform.scale(image, (cell_size, cell_size))
+        screen.blit(image, ((self.coord.x + 1) * cell_size,
+                    (self.coord.y + 1) * cell_size))
+
+    # check for colision
