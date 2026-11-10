@@ -7,7 +7,7 @@ class Ghost:
         self.spawn = spawn
         self.x, self.y = spawn
         self.mode = "chase"  # "chase", "frightened", "eaten"
-        self.set_path(target)
+        self.path = []
 
     def set_path(self, target):
         max_y = len(self.grid) - 1
@@ -26,6 +26,9 @@ class Ghost:
             if (self.x, self.y == self.spawn):
                 self.mode = "chase"
             return
+
+        if self.mode == "frightened":
+            self.set_path(self.spawn) # to aprove after
 
         if self.mode == "chase":
             target = self.get_target_cell(pacman, direction)
