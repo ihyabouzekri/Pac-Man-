@@ -2,7 +2,7 @@ from bfs import pathfinding
 
 
 class Ghost:
-    def __init__(self, spawn, target, grid):
+    def __init__(self, spawn, grid):
         self.grid = grid
         self.spawn = spawn
         self.x, self.y = spawn
@@ -23,12 +23,12 @@ class Ghost:
     def update_path(self, pacman, direction):
         if self.mode == "eaten":
             self.set_path(self.spawn)
-            if (self.x, self.y == self.spawn):
+            if (self.x, self.y) == self.spawn:
                 self.mode = "chase"
             return
 
         if self.mode == "frightened":
-            self.set_path(self.spawn) # to aprove after
+            self.set_path(self.spawn)  # to aprove after
 
         if self.mode == "chase":
             target = self.get_target_cell(pacman, direction)
@@ -48,20 +48,20 @@ class AmbusherGhost(Ghost):
 
 
 class RedGhost(ChaserGhost):
-    def __init__(self, target, grid):
-        super().__init__((0, 0), target, grid)
+    def __init__(self, grid):
+        super().__init__((0, 0), grid)
 
 
 class OrangeGhost(ChaserGhost):
-    def __init__(self, target, grid):
-        super().__init__((19, 19), target, grid)
+    def __init__(self, grid):
+        super().__init__((19, 19), grid)
 
 
 class PinkGhost(AmbusherGhost):
-    def __init__(self, target, grid):
-        super().__init__((19, 0), target, grid)
+    def __init__(self, grid):
+        super().__init__((19, 0), grid)
 
 
 class BlueGhost(AmbusherGhost):
-    def __init__(self, target, grid):
-        super().__init__((0, 19), target, grid)
+    def __init__(self, grid):
+        super().__init__((0, 19), grid)

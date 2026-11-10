@@ -1,19 +1,5 @@
 from collections import deque
 
-graph = {
-    'A': ['B', 'C'],
-    'B': ['A', 'D', 'E'],
-    'C': ['A', 'F'],
-    'D': ['B', 'G'],
-    'E': ['B', 'G', 'H'],
-    'F': ['C', 'H'],
-    'G': ['D', 'E', 'I'],
-    'H': ['E', 'F', 'I'],
-    'I': ['G', 'H', 'J'],
-    'J': ['I'],
-    'K': ['L'],
-    'L': ['K'],
-}
 
 def create_graph(grid):
     h = len(grid)
@@ -37,7 +23,7 @@ def create_graph(grid):
 def pathfinding(grid, start, end):
     graph = create_graph(grid)
     queue = deque([start])
-    parents = {start:None}
+    parents = {start: None}
 
     while queue:
         node = queue.popleft()

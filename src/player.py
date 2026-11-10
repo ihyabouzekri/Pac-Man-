@@ -63,13 +63,13 @@ class Player:
         d = self.move_direction
 
         if d.x > 0:    # right
-            blocked = grid[y][x] & 2 or x >= len(grid[0]) - 1
+            blocked = grid[y][x] & 2 or x == len(grid[0]) - 1
         elif d.x < 0:  # left
             blocked = grid[y][x] & 8 or x <= 0
         elif d.y < 0:  # up
             blocked = grid[y][x] & 1 or y <= 0
         else:          # down
-            blocked = grid[y][x] & 4 or y >= len(grid) - 1
+            blocked = grid[y][x] & 4 or y == len(grid) - 1
 
         if not blocked:
             self.coord += d
@@ -90,7 +90,6 @@ class Player:
         else:
             image = self.pac_down_right if self.facing_right else self.pac_down_left
 
-        image = pygame.transform.scale(image, (cell_size, cell_size))
         screen.blit(image, ((self.coord.x + 1) * cell_size,
                     (self.coord.y + 1) * cell_size))
 

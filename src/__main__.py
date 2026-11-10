@@ -4,7 +4,7 @@ from .validation import ConfigValidator
 import sys
 import pygame
 from player import Player
-
+from ghosts import *
 
 def get_config(config: str) -> dict:
     try:
@@ -29,19 +29,14 @@ class Maze:
                      ) -> list[list[int]]:
         maze_obj = MazeGenerator(
                     size=(width, height), seed=config.get("seed", 42))
-        print()
-        maze_obj.generate()
+
         return maze_obj.maze
 
     def load_images(self):
         self.horizontal = pygame.image.load(
             "graphics/walls/horizontal.png").convert_alpha()
-        self.horizontal_end = pygame.image.load(
-            "graphics/walls/horizontal_end.png").convert_alpha()
         self.vertical = pygame.image.load(
             "graphics/walls/vertical.png").convert_alpha()
-        self.vertical_end = pygame.image.load(
-            "graphics/walls/vertical_end.png").convert_alpha()
         self.full = pygame.image.load(
             "graphics/walls/full.png").convert_alpha()
 
@@ -98,6 +93,12 @@ class Engine:
         self.maze.draw_maze(self.screen, self.cell_size)
         self.player.draw_player(self.screen, self.cell_size)
 
+    def change_player_direction(self, event):
+        self.player.change_direction(event)
+
+    def move_player(self):
+        self.player.move()
+
 
 def main():
     config = get_config(sys.argv[1])
@@ -113,11 +114,10 @@ def main():
                 pygame.quit()
                 sys.exit()
             if event.type == UPDATE_SCREEN:
-                engine.draw_elements()
-                engine.player.move()
+                engine.move_player()
             if event.type == pygame.KEYDOWN:
-                engine.player.change_direction(event)
-
+                engine.change_player_direction(event)
+        engine.draw_elements()
         pygame.display.update()
 
 
