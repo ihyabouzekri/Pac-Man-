@@ -1,7 +1,7 @@
 from mazegenerator import MazeGenerator
 import commentjson
 from .validation import ConfigValidator
-import sys
+import sys, time
 import pygame
 from player import Player
 from ghosts import *
@@ -78,7 +78,7 @@ class Engine:
         self.width = 20
         self.height = 20
         self.maze = Maze(config, self.width, self.height)
-        self.player = Player(self.maze.maze)
+        self.player = Player(self.maze.maze, 0.45)  # 60 pixel / 400 ms = 0.15
 
     def prepare_display(self):
         pygame.init()
@@ -99,6 +99,14 @@ class Engine:
     def move_player(self):
         self.player.move()
 
+    def update_player_coordinates(self, old_frame: float):
+        # calculate dT (delta time) to use it to calculate distance
+        current_frame = time.perf_counter()
+        dt = (current_frame - old_frame) * 1000  # convert to ms (its in seconds)
+        distance = self.player.vitess * dt
+
+        self.player.move(distance)
+
 
 def main():
     config = get_config(sys.argv[1])
@@ -106,19 +114,21 @@ def main():
 
     engine.prepare_display()
 
-    UPDATE_SCREEN = pygame.USEREVENT
-    pygame.time.set_timer(UPDATE_SCREEN, 400)
+    old_frame = time.perf_counter()  # time in seconds
+    print(old_frame)
     while True:
         for event in pygame.event.get():  # does this anything to do with condition varaibel and mutex of queue?
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
-            if event.type == UPDATE_SCREEN:
-                engine.move_player()
             if event.type == pygame.KEYDOWN:
                 engine.change_player_direction(event)
+
+        # count distance + update player corrdinate (move player)
+        engine.update_player_coordinates(old_frame)
         engine.draw_elements()
         pygame.display.update()
+        old_frame = time.perf_counter()
 
 
 if __name__ == "__main__":
