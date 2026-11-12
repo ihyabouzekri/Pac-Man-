@@ -1,6 +1,6 @@
 from mazegenerator import MazeGenerator
 import commentjson
-from .validation import ConfigValidator
+from validation import ConfigValidator
 import sys, time
 import pygame
 from player import Player
@@ -78,7 +78,7 @@ class Engine:
         self.width = 20
         self.height = 20
         self.maze = Maze(config, self.width, self.height)
-        self.player = Player(self.maze.maze, 0.45)  # 60 pixel / 400 ms = 0.15
+        self.player = Player(self.maze.maze, 2.5 * self.cell_size, self.cell_size)
 
     def prepare_display(self):
         pygame.init()
@@ -96,16 +96,8 @@ class Engine:
     def change_player_direction(self, event):
         self.player.change_direction(event)
 
-    def move_player(self):
+    def move_elements(self):
         self.player.move()
-
-    def update_player_coordinates(self, old_frame: float):
-        # calculate dT (delta time) to use it to calculate distance
-        current_frame = time.perf_counter()
-        dt = (current_frame - old_frame) * 1000  # convert to ms (its in seconds)
-        distance = self.player.vitess * dt
-
-        self.player.move(distance)
 
 
 def main():
@@ -114,8 +106,7 @@ def main():
 
     engine.prepare_display()
 
-    old_frame = time.perf_counter()  # time in seconds
-    print(old_frame)
+    clock = pygame.time.Clock()
     while True:
         for event in pygame.event.get():  # does this anything to do with condition varaibel and mutex of queue?
             if event.type == pygame.QUIT:
@@ -125,10 +116,10 @@ def main():
                 engine.change_player_direction(event)
 
         # count distance + update player corrdinate (move player)
-        engine.update_player_coordinates(old_frame)
+        engine.move_elements()
         engine.draw_elements()
         pygame.display.update()
-        old_frame = time.perf_counter()
+        clock.tick(60)
 
 
 if __name__ == "__main__":
