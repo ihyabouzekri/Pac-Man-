@@ -34,7 +34,6 @@ class Ghost:
             target = self.get_target_cell(pacman, direction)
             self.set_path(target)
 
-
 class ChaserGhost(Ghost):
     def get_target_cell(self, pacman, direction):
         return pacman

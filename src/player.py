@@ -33,17 +33,6 @@ class Player:
             "graphics/pac_man/pac_up_left.png")
         self.changed_direction = False
 
-    @property
-    def coord(self) -> Vector2:
-        """Smooth position, for drawing and collisions."""
-        return self.cell + self.move_direction * self.progress
-
-    @coord.setter
-    def coord(self, value: Vector2):
-        """Teleport / respawn: put the player exactly on a cell."""
-        self.cell = Vector2(int(value.x), int(value.y))
-        self.progress = 0.0
-
     def lose_life(self):
         if self.lives > 0:
             self.lives -= 1
@@ -99,7 +88,7 @@ class Player:
             self.progress = 0.0
 
     def draw_player(self, screen, cell_size):
-        pos = self.coord
+        pos = self.cell + self.move_direction * self.progress
         image = self.pac_right
 
         screen.blit(image, ((pos.x + 1) * cell_size,

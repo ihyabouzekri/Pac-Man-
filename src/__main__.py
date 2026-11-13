@@ -78,7 +78,7 @@ class Engine:
         self.width = 20
         self.height = 20
         self.maze = Maze(config, self.width, self.height)
-        self.player = Player(self.maze.maze, 2.5 * self.cell_size, self.cell_size)
+        self.player = Player(self.maze.maze, 3 * self.cell_size, self.cell_size)
 
     def prepare_display(self):
         pygame.init()
@@ -88,16 +88,33 @@ class Engine:
         pygame.display.set_caption("My Pygame Window")
         self.maze.load_images()
 
+    def create_ghosts(self):
+        self.ghosts = [
+            RedGhost(self.maze.maze),
+            OrangeGhost(self.maze.maze),
+            PinkGhost(self.maze.maze),
+            BlueGhost(self.maze.maze)
+        ]
+
     def draw_elements(self):
         self.screen.fill((10, 5, 5))
         self.maze.draw_maze(self.screen, self.cell_size)
         self.player.draw_player(self.screen, self.cell_size)
+
+        # draw ghosts
+        # for ghost in self.ghosts:
+            # ghost.draw(self.screen, self.cell_size)
 
     def change_player_direction(self, event):
         self.player.change_direction(event)
 
     def move_elements(self):
         self.player.move()
+        #for ghost in self.ghosts:
+        #    ghost.set_path(self.player.cell)
+        #    ghost.move()
+
+        # need to update ghosts' positions based on their paths and the player's position
 
 
 def main():
@@ -105,6 +122,7 @@ def main():
     engine = Engine(config)
 
     engine.prepare_display()
+    engine.create_ghosts()
 
     clock = pygame.time.Clock()
     while True:
