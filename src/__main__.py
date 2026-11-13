@@ -78,7 +78,7 @@ class Engine:
         self.width = 20
         self.height = 20
         self.maze = Maze(config, self.width, self.height)
-        self.player = Player(self.maze.maze, 2 * self.cell_size, self.cell_size)
+        self.player = Player(self.maze.maze, 2.5 * self.cell_size, self.cell_size)
 
     def prepare_display(self):
         pygame.init()

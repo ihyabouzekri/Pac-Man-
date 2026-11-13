@@ -1,19 +1,20 @@
+import pygame
 from pygame import Vector2
-import pygame, math
 
 
-# i use here the cell size (hard coded it, move method) so if you change cell size, it should be manualy change here too
+# cell_size is only used to convert pixels/sec into cells/frame and for drawing
 class Player:
     def __init__(self, grid: list[list[int]],
                  speed: int,  # pixels/sec
                  cell_size: int,
                  lives: int = 3,
                  respawn: Vector2 = Vector2(9, 9)):
-        self.coord = respawn
+        self.cell = Vector2(respawn)  # always integers (copy, so the default isn't shared)
+        self.progress = 0.0           # 0..1 toward the next cell
         self.lives = lives
         self.score = 0
         self.cell_size = cell_size
-        self.speed = speed / 60 / cell_size  # distance/frame (should be 0.0416 per frame * cell_size will give 2.5pixel per frame)
+        self.speed = speed / 60 / cell_size  # cells per frame
         self.grid = grid  # The player needs access to the grid to check walls
         self.move_direction = Vector2(1, 0)
         self.next_direction = Vector2(1, 0)
@@ -25,12 +26,23 @@ class Player:
         self.pac_left = pygame.image.load(
             "graphics/pac_man/pac_left.png")
         self.pac_right = pygame.image.load(
-                    "graphics/pac_man/pac_right.png")
+            "graphics/pac_man/pac_right.png")
         self.pac_up_right = pygame.image.load(
             "graphics/pac_man/pac_up_right.png")
         self.pac_up_left = pygame.image.load(
             "graphics/pac_man/pac_up_left.png")
         self.changed_direction = False
+
+    @property
+    def coord(self) -> Vector2:
+        """Smooth position, for drawing and collisions."""
+        return self.cell + self.move_direction * self.progress
+
+    @coord.setter
+    def coord(self, value: Vector2):
+        """Teleport / respawn: put the player exactly on a cell."""
+        self.cell = Vector2(int(value.x), int(value.y))
+        self.progress = 0.0
 
     def lose_life(self):
         if self.lives > 0:
@@ -41,46 +53,23 @@ class Player:
     def add2score(self, score: int):
         self.score += score
 
-    def current_cell(self):
-        direc = self.move_direction
-        # select x and y of the cell
-        cell = self.coord
-        
-        if direc.x == 0 and direc.y < 0:
-            return (cell.x, math.ceil(cell.y))
-        elif direc.y == 0 and direc.x < 0:
-            return (math.ceil(cell.x), cell.y)
-
-        return (int(cell.x), int(cell.y))
-
-
     def check_direction(self, direct: Vector2) -> bool:
-        # x, y of player
-        # grid (to get cells)
-
-        # current cell
-        x, y = self.current_cell()
-        x, y = int(x), int(y)
+        # the player is exactly on self.cell when this is used, so no guessing
+        x, y = int(self.cell.x), int(self.cell.y)
         grid = self.grid
 
-        # check x, y of direc and based on it you check walls and boundries and return True or False
+        # check walls and boundaries in the given direction
         if direct.x > 0:
-            if not grid[y][x] & 2 and x < len(grid[0]) - 1:
-                return True
-        elif direct.x < 0:
-            if not grid[y][x] & 8 and x > 0:
-                return True
-        elif direct.y > 0:
-            if not grid[y][x] & 4 and y < len(grid) - 1:
-                return True
-        elif direct.y < 0:
-            if not grid[y][x] & 1 and y > 0:
-                return True
-
+            return not grid[y][x] & 2 and x < len(grid[0]) - 1
+        if direct.x < 0:
+            return not grid[y][x] & 8 and x > 0
+        if direct.y > 0:
+            return not grid[y][x] & 4 and y < len(grid) - 1
+        if direct.y < 0:
+            return not grid[y][x] & 1 and y > 0
         return False
 
-    def change_direction(self, event):  # this should save only next_direction, next direction should be updated in one case
-
+    def change_direction(self, event):  # only saves next_direction, move() applies it when possible
         if event.key == pygame.K_UP:
             self.next_direction = Vector2(0, -1)
         elif event.key == pygame.K_DOWN:
@@ -90,43 +79,30 @@ class Player:
         elif event.key == pygame.K_LEFT:
             self.next_direction = Vector2(-1, 0)
 
-    def update_move_direction(self):
-        # check if we can move to that direction
-        # select which coord to check then change direction after and norm player coord
-        # change direction
-        old_dir = self.move_direction
-        player = self.coord
-
-        if not self.check_direction(self.next_direction):
-            return
-
-        if old_dir == -self.next_direction:
-            self.move_direction = self.next_direction
-            return
-
-        # you should check if the coordinate == 0 (in case direction is 90)
-        if self.next_direction in (Vector2(1, 0), Vector2(-1, 0)):
-            self.move_direction = self.next_direction if player.y % 1 == 0 else old_dir
-        elif self.next_direction in (Vector2(0, 1), Vector2(0, -1)):
-            self.move_direction = self.next_direction if player.x % 1 == 0 else old_dir
-
     def move(self):
+        # reversing mid-way is always allowed: swap origin and target
+        if self.progress > 0 and self.next_direction == -self.move_direction:
+            self.cell += self.move_direction
+            self.move_direction = self.next_direction
+            self.progress = 1 - self.progress
 
-        # here you should try to update the move_direction
-        # move in the direction selected
+        # at a cell center: the only place where we turn or hit walls
+        if self.progress == 0:
+            if self.check_direction(self.next_direction):
+                self.move_direction = self.next_direction
+            if not self.check_direction(self.move_direction):
+                return  # blocked by a wall, stay put
 
-        # check if possible to use next dir (player shouldnt exceed 15% of the current cell and < 10%) + next is not None + is valid to move in the new direction
-        # if so update move direction
-        self.update_move_direction()
-
-        if self.check_direction(self.move_direction):
-            self.coord.x += self.speed * self.move_direction.x
-            self.coord.y += self.speed * self.move_direction.y
+        self.progress += self.speed
+        if self.progress >= 1:
+            self.cell += self.move_direction  # arrived at the next cell
+            self.progress = 0.0
 
     def draw_player(self, screen, cell_size):
+        pos = self.coord
         image = self.pac_right
 
-        screen.blit(image, (((self.coord.x + 1) * cell_size),
-                    ((self.coord.y + 1) * cell_size)))
+        screen.blit(image, ((pos.x + 1) * cell_size,
+                            (pos.y + 1) * cell_size))
 
-    # check for colision
+    # check for colision (use self.coord, or compare self.cell for exact grid collisions)
