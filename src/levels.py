@@ -1,5 +1,5 @@
 from mazegenerator.mazegenerator import MazeGenerator
-from player import Player
+from .player import Player
 
 
 class Level:

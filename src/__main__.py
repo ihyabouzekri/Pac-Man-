@@ -1,10 +1,10 @@
 from mazegenerator import MazeGenerator
 import commentjson
-from validation import ConfigValidator
+from src.validation import ConfigValidator
 import sys, time
 import pygame
-from player import Player
-from ghosts import *
+from src.player import Player
+from src.ghosts import *
 
 def get_config(config: str) -> dict:
     try:
@@ -78,7 +78,7 @@ class Engine:
         self.width = 20
         self.height = 20
         self.maze = Maze(config, self.width, self.height)
-        self.player = Player(self.maze.maze, 2.5 * self.cell_size, self.cell_size)
+        self.player = Player(self.maze.maze, 2 * self.cell_size, self.cell_size)
 
     def prepare_display(self):
         pygame.init()

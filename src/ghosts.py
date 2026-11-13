@@ -1,4 +1,4 @@
-from bfs import pathfinding
+from .bfs import pathfinding
 
 
 class Ghost:
