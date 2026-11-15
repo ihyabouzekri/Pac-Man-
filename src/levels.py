@@ -1,3 +1,4 @@
+import random
 from mazegenerator.mazegenerator import MazeGenerator
 from .player import Player
 
@@ -23,12 +24,46 @@ class Level:
 
     @staticmethod
     def set_pucgums(grid: list[list[int]]) -> tuple[list[tuple], list[tuple]]:
+        percentage = 80 / 100.0
         super_pacgums = [(0, 0), (0, 14), (14, 0), (14, 14)]
-        pacgums = []
+        pacgums = {}
 
         for y in range(len(grid)):
+            pacgums[y] = []
             for x in range(len(grid[0])):
-                if (x, y) not in super_pacgums:  # we can add a %80 of set pacgums or not
-                    pacgums.append((x, y))
+                if (x, y) not in super_pacgums and random.random() < percentage:  # we can add a %80 of set pacgums or not
+                    pacgums[y].append(True)
+                else :
+                    pacgums[y].append(False)
 
         return super_pacgums, pacgums
+if __name__ == "__main__":
+    level = Level()
+
+# def main():
+#     config = get_config(sys.argv[1])
+#     engine = Engine(config)
+
+#     engine.prepare_display()
+
+#     clock = pygame.time.Clock()
+#     while True:
+#         for event in pygame.event.get():  # does this anything to do with condition varaibel and mutex of queue?
+#             if event.type == pygame.QUIT:
+#                 pygame.quit()
+#                 sys.exit()
+
+#             if event.type == pygame.KEYDOWN:
+#                 engine.change_player_direction(event)
+
+#         # count distance + update player corrdinate (move player)
+#         engine.move_elements()
+#         engine.draw_elements()
+#         pygame.display.update()
+
+#         clock.tick(60)
+
+
+# if __name__ == "__main__":
+
+#     main()

@@ -75,8 +75,8 @@ class Engine:
 
     def __init__(self, config: dict):
         self.cell_size = 65
-        self.width = 20
-        self.height = 20
+        self.width = 15
+        self.height = 15
         self.maze = Maze(config, self.width, self.height)
         self.player = Player(self.maze.maze, 3 * self.cell_size, self.cell_size)
         self.ghosts = self._create_ghosts()
@@ -126,7 +126,9 @@ class Engine:
 
 
 def main():
+    # import the config from argv[1]
     config = get_config(sys.argv[1])
+    # create the engine (maze, )
     engine = Engine(config)
 
     engine.prepare_display()

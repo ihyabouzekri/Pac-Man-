@@ -8,7 +8,7 @@ class Player:
                  speed: int,  # pixels/sec
                  cell_size: int,
                  lives: int = 3,
-                 respawn: Vector2 = Vector2(9, 9)):
+                 respawn: Vector2 = Vector2(7, 7)):
         self.cell = Vector2(respawn)  # always integers (copy, so the default isn't shared)
         self.progress = 0.0           # 0..1 toward the next cell
         self.lives = lives
