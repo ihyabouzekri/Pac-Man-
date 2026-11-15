@@ -20,22 +20,28 @@ def create_graph(grid):
     return graph
 
 
-def pathfinding(grid, start, end):
+def pathfinding(grid, start, end, num_paths=3):
     graph = create_graph(grid)
     queue = deque([start])
     parents = {start: None}
+    paths = set()
 
-    while queue:
+    while queue and len(paths) < num_paths:
         node = queue.popleft()
         if node == end:
             path = []
             while node is not None:
                 path.append(node)
                 node = parents[node]
-            return path[::-1]
+            paths.add(tuple(path[::-1][1:7]))
 
         for neighbor in graph.get(node, []):
             if neighbor not in parents:
                 parents[neighbor] = node
                 queue.append(neighbor)
-    return None
+    if not paths:
+        return []
+    paths = list(paths)[0]
+    path = list(paths)
+    return path
+    

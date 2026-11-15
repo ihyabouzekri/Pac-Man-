@@ -19,19 +19,25 @@ class Player:
         self.move_direction = Vector2(1, 0)
         self.next_direction = Vector2(1, 0)
 
-        self.pac_down_left = pygame.image.load(
-            "graphics/pac_man/pac_down_left.png")
-        self.pac_down_right = pygame.image.load(
-            "graphics/pac_man/pac_down_right.png")
+        self.pac_left_down = pygame.image.load(
+            "graphics/pac_man/pac_left_down.png")
+        self.pac_right_down = pygame.image.load(
+            "graphics/pac_man/pac_right_down.png")
         self.pac_left = pygame.image.load(
             "graphics/pac_man/pac_left.png")
         self.pac_right = pygame.image.load(
             "graphics/pac_man/pac_right.png")
-        self.pac_up_right = pygame.image.load(
-            "graphics/pac_man/pac_up_right.png")
-        self.pac_up_left = pygame.image.load(
-            "graphics/pac_man/pac_up_left.png")
+        self.pac_right_up = pygame.image.load(
+            "graphics/pac_man/pac_right_up.png")
+        self.pac_left_up = pygame.image.load(
+            "graphics/pac_man/pac_left_up.png")
+        self.pac_back = pygame.image.load(
+            "graphics/pac_man/pac_back.png")
         self.changed_direction = False
+        self.facing_right = True
+        self.close_mouth = True
+        self.counter = 0
+
 
     def lose_life(self):
         if self.lives > 0:
@@ -41,6 +47,18 @@ class Player:
 
     def add2score(self, score: int):
         self.score += score
+    
+    def _close_mouth(self, screen, cell_size, pos):
+        if self.close_mouth:
+            screen.blit(self.pac_back, ((pos.x + 1) * cell_size,
+                            (pos.y + 1) * cell_size))
+            self.close_mouth = False
+        else:
+            if self.counter == 13:
+                self.close_mouth = True
+                self.counter = 0
+            else:
+                self.counter += 1
 
     def check_direction(self, direct: Vector2) -> bool:
         # the player is exactly on self.cell when this is used, so no guessing
@@ -86,11 +104,23 @@ class Player:
         if self.progress >= 1:
             self.cell += self.move_direction  # arrived at the next cell
             self.progress = 0.0
+        
+        self.facing_right = False if self.move_direction.x == -1 else True
 
     def draw_player(self, screen, cell_size):
         pos = self.cell + self.move_direction * self.progress
-        image = self.pac_right
+        
+        if self.move_direction.y > 0:
+            image = self.pac_right_down if self.facing_right else self.pac_left_down
+        elif self.move_direction.y < 0:
+            image = self.pac_right_up if self.facing_right else self.pac_left_up
+        elif self.move_direction.x > 0:
+            image = self.pac_right
+        else:
+            image = self.pac_left
 
+        self._close_mouth(screen, cell_size, pos)
+            
         screen.blit(image, ((pos.x + 1) * cell_size,
                             (pos.y + 1) * cell_size))
 

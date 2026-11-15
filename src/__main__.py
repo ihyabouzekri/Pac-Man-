@@ -74,11 +74,12 @@ class Maze:
 class Engine:
 
     def __init__(self, config: dict):
-        self.cell_size = 60
+        self.cell_size = 65
         self.width = 20
         self.height = 20
         self.maze = Maze(config, self.width, self.height)
         self.player = Player(self.maze.maze, 3 * self.cell_size, self.cell_size)
+        self.ghosts = self._create_ghosts()
 
     def prepare_display(self):
         pygame.init()
@@ -88,12 +89,12 @@ class Engine:
         pygame.display.set_caption("My Pygame Window")
         self.maze.load_images()
 
-    def create_ghosts(self):
-        self.ghosts = [
-            RedGhost(self.maze.maze),
-            OrangeGhost(self.maze.maze),
-            PinkGhost(self.maze.maze),
-            BlueGhost(self.maze.maze)
+    def _create_ghosts(self):
+        return [
+            RedGhost(self.maze.maze, 2.5 * self.cell_size, self.cell_size),
+            OrangeGhost(self.maze.maze, 2.5 * self.cell_size, self.cell_size),
+            PinkGhost(self.maze.maze, 2.5 * self.cell_size, self.cell_size),
+            BlueGhost(self.maze.maze, 2.5 * self.cell_size, self.cell_size)
         ]
 
     def draw_elements(self):
@@ -102,19 +103,26 @@ class Engine:
         self.player.draw_player(self.screen, self.cell_size)
 
         # draw ghosts
-        # for ghost in self.ghosts:
-            # ghost.draw(self.screen, self.cell_size)
+        for ghost in self.ghosts:
+            ghost.draw(self.screen, self.cell_size)
 
     def change_player_direction(self, event):
         self.player.change_direction(event)
 
-    def move_elements(self):
+    def _move_player(self):
         self.player.move()
-        #for ghost in self.ghosts:
-        #    ghost.set_path(self.player.cell)
-        #    ghost.move()
+    
+    def _move_ghosts(self):
+        for ghost in self.ghosts:
+            if not ghost.path:  # if the ghost has no path, update it
+                ghost.update_path(
+                    self.player.cell, self.player.move_direction)
 
-        # need to update ghosts' positions based on their paths and the player's position
+            ghost.move()
+    
+    def move_elements(self):
+        self._move_player()
+        self._move_ghosts()
 
 
 def main():
@@ -122,7 +130,6 @@ def main():
     engine = Engine(config)
 
     engine.prepare_display()
-    engine.create_ghosts()
 
     clock = pygame.time.Clock()
     while True:
@@ -130,6 +137,7 @@ def main():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
+
             if event.type == pygame.KEYDOWN:
                 engine.change_player_direction(event)
 
@@ -137,6 +145,7 @@ def main():
         engine.move_elements()
         engine.draw_elements()
         pygame.display.update()
+
         clock.tick(60)
 
 
