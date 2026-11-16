@@ -38,7 +38,6 @@ class Player:
         self.close_mouth = True
         self.counter = 0
 
-
     def lose_life(self):
         if self.lives > 0:
             self.lives -= 1

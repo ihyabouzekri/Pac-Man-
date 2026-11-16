@@ -91,7 +91,6 @@ class Level:
         
         # gums
         self.super_pacgums, self.pacgums = self.set_pacgums(self.grid)
-        print(self.pacgums)
 
         # player
         self.player = Player(self.grid, player_speed, config["cell_size"], respawn=(config["width"] // 2, config["height"] // 2))
@@ -109,14 +108,17 @@ class Level:
 
     @staticmethod
     def set_pacgums(grid: list[list[int]]) -> tuple[list[tuple], list[tuple]]:
-        percentage = 80 / 100.0
-        super_pacgums = [(0, 0), (0, 14), (14, 0), (14, 14)]
+        percentage = 50 / 100.0
+        super_pacgums = [(0, 0), (0, len(grid) - 1), (len(grid[0]) - 1, 0), (len(grid[0]) - 1, len(grid) - 1)]
         pacgums = {}
 
         for y in range(len(grid)):
             pacgums[y] = []
             for x in range(len(grid[0])):
-                if (x, y) not in super_pacgums and random.random() < percentage:  # we can add a %80 of set pacgums or not
+                if grid[y][x] == 15:
+                    pacgums[y].append(False)
+                    continue
+                if (x, y) not in super_pacgums and random.random() < percentage :  # we can add a %80 of set pacgums or not
                     pacgums[y].append(True)
                 else :
                     pacgums[y].append(False)

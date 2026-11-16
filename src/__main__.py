@@ -19,7 +19,7 @@ class Engine:
 
     def __init__(self, config: dict):
         # maze dimentions
-        config["cell_size"], config["width"], config["height"] = 65, 15, 15
+        config["cell_size"], config["width"], config["height"] = 65, 17, 17
         self.config = config
 
         # speeds
