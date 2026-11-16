@@ -78,7 +78,9 @@ class Engine:
     
     def move_elements(self):
         self._move_player()
+        #self.check_gums()  # incease gums eated +1 if normal gum, change ghost ghost.mode + ghost.update_path()
         self._move_ghosts()
+        # self.check_ghost colision
         # check colision here and behave according to the situation
         # colision with pacgums and super pacgums
         # colision with ghosts
