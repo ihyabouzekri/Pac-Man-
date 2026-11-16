@@ -7,8 +7,8 @@ class Player:
     def __init__(self, grid: list[list[int]],
                  speed: int,  # pixels/sec
                  cell_size: int,
-                 lives: int = 3,
-                 respawn: Vector2 = Vector2(7, 7)):
+                 respawn: Vector2,
+                 lives: int = 3):
         self.cell = Vector2(respawn)  # always integers (copy, so the default isn't shared)
         self.progress = 0.0           # 0..1 toward the next cell
         self.lives = lives
