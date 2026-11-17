@@ -23,7 +23,7 @@ class Engine:
         self.config = config
 
         # speeds
-        self.player_speed = 3 * config["cell_size"]
+        self.player_speed = 5 * config["cell_size"]
         self.ghosts_speed = {
                 "red": 2 * config["cell_size"],
                 "orange": 2.5 * config["cell_size"],
@@ -51,7 +51,6 @@ class Engine:
         pygame.display.set_caption("Our PacMan :D")
         self.maze.load_images()
 
-
     def draw_elements(self):
         self.screen.fill((10, 5, 5))
         self.maze.draw_maze(self.screen, self.config["cell_size"])
@@ -65,9 +64,6 @@ class Engine:
     def change_player_direction(self, event):
         self.player.change_direction(event)
 
-    def _move_player(self):
-        self.player.move()
-    
     def _move_ghosts(self):
         for ghost in self.ghosts:
             if not ghost.path:  # if the ghost has no path, update it
@@ -75,15 +71,24 @@ class Engine:
                     self.player.cell, self.player.move_direction)
 
             ghost.move()
-    
+
+    def _check_colisions(self):
+        self.level.check_gums()
+        self.level.check_supergums()  # incease gums eated +1 if normal gum, change ghost ghosts.mode + ghost.update_path()
+        self.level.check_ghosts_timer()
+
+        # colision with ghosts (only if the mode is not cheat)
+        if self.level.play_mode == "normal":
+            self.level.check_ghosts_colision()
+
+        # check if level is completed
+        self.level.check_level_state()
+
     def move_elements(self):
-        self._move_player()
-        #self.check_gums()  # incease gums eated +1 if normal gum, change ghost ghost.mode + ghost.update_path()
+        self.player.move()
         self._move_ghosts()
-        # self.check_ghost colision
-        # check colision here and behave according to the situation
-        # colision with pacgums and super pacgums
-        # colision with ghosts
+        # colision with pacgums and super pacgums 
+        self._check_colisions()
 
 
 def main():

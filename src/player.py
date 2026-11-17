@@ -9,6 +9,7 @@ class Player:
                  cell_size: int,
                  respawn: Vector2,
                  lives: int = 3):
+        self.respawn = Vector2(respawn)
         self.cell = Vector2(respawn)  # always integers (copy, so the default isn't shared)
         self.progress = 0.0           # 0..1 toward the next cell
         self.lives = lives
@@ -41,6 +42,8 @@ class Player:
     def lose_life(self):
         if self.lives > 0:
             self.lives -= 1
+            self.cell = self.respawn
+            self.progress = 0
         else:
             raise ValueError("Game Over! (aaaaaaaaaaaaaaaaa !!!)")
 

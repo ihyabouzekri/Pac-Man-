@@ -31,14 +31,14 @@ class Ghost:
         raise NotImplementedError("Subclasses must implement get_target_cell")
 
     def find_frightened_target(self, pacman):
-        px, py = pacman
+        px, py = int(pacman.x), int(pacman.y)
         corners = [
             (0,0),
             (0, self.grid_y),
             (self.grid_x, 0),
             (self.grid_x, self.grid_y)
         ]
-        return max([((x - px) ** 2 + (y - py) ** 2) for x, y in corners])
+        return max([((x - px) ^ 2 + (y - py) ^ 2) for x, y in corners])
 
     def update_path(self, pacman, direction):
         if self.mode == "eaten":
@@ -67,23 +67,14 @@ class Ghost:
             if self.progress <= 1:
                 self.progress += self.vitess
 
+            if self.mode == "eaten":
+                self.mode = "chase"
 
     def draw(self, screen, cell_size):
         direction = Vector2(self.x, self.y) - self.old_cell
         pos = self.old_cell + self.progress * direction
         
         screen.blit(self.image, ((pos.x + 1) * cell_size, (pos.y + 1) * cell_size))
-
-# class ChaserGhost(Ghost):
-#     def get_target_cell(self, pacman, direction):
-#         return pacman
-
-
-# class AmbusherGhost(Ghost):
-#     def get_target_cell(self, pacman, direction):
-#         px, py = pacman
-#         dx, dy = direction
-#         return (px + 4*dx, py + 4*dy)
 
 
 class RedGhost(Ghost):

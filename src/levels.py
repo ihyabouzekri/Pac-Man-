@@ -1,4 +1,4 @@
-import random, pygame
+import random, pygame, time, sys
 from mazegenerator.mazegenerator import MazeGenerator
 from .player import Player
 from src.ghosts import *
@@ -37,10 +37,10 @@ class Maze:
         self.super_gum = pygame.image.load("graphics/gums/super_pacgum.png")
     
     def draw_gums(self, screen, gums, super_gums, cell_size: int):
-        for y in gums:
-            for x, col in enumerate(gums[y]):
-                if col:
-                    screen.blit(self.gum, (x * cell_size + cell_size, y * cell_size + cell_size))
+        for coord in gums:
+            if gums[coord]:
+                x, y = coord
+                screen.blit(self.gum, (x * cell_size + cell_size, y * cell_size + cell_size))
         
         for gum in super_gums:
             x, y = gum
@@ -91,12 +91,43 @@ class Level:
         
         # gums
         self.super_pacgums, self.pacgums = self.set_pacgums(self.grid)
+        self.total_gums = self._count_gums()
+        self.eaten_gums = 0
 
         # player
         self.player = Player(self.grid, player_speed, config["cell_size"], respawn=(config["width"] // 2, config["height"] // 2))
+        self.play_mode = "normal"
 
         # ghosts
         self.ghosts = self._create_ghosts(ghosts_speed, config["cell_size"])
+        self.ghosts_mode = "chase"
+
+    def _count_gums(self):
+        total = 0
+        for coord in self.pacgums:
+            if self.pacgums[coord]:
+                total += 1
+
+        return total
+    
+    def check_gums(self):
+        gums = self.pacgums
+        player = (int(self.player.cell.x), int(self.player.cell.y))
+
+        if gums[player]:
+            gums[player] = False
+            self.eaten_gums += 1
+
+    def check_supergums(self):
+        player = (int(self.player.cell.x), int(self.player.cell.y))
+        super_gums = self.super_pacgums
+
+        for index, gum in enumerate(super_gums):
+            if player == gum:
+                super_gums.pop(index)
+
+                # update ghost state and path (superpac gum was eaten by the player)
+                self.change_ghosts_state("frightened")
 
     def _create_ghosts(self, ghosts_speed: dict[str, float], cell_size):
         return [
@@ -105,22 +136,82 @@ class Level:
             PinkGhost(self.grid, ghosts_speed["pink"], cell_size),
             BlueGhost(self.grid, ghosts_speed["blue"], cell_size)
         ]
+    
+    def change_ghosts_state(self, mode):
+        self.ghosts_mode = mode
+        
+        for ghost in self.ghosts:
+            ghost.mode = mode
+            ghost.update_path(self.player.cell, self.player.move_direction)
+            # start a counter
+            self.start_time = time.perf_counter()
+    
+    def check_level_state(self):
+        if self.total_gums == self.eaten_gums and not self.super_pacgums:
+            print("you finished this level")
+            pygame.quit()
+            sys.exit()
+        
+    def check_ghosts_timer(self):
+        if self.ghosts_mode == "frightened":
+            current = time.perf_counter()
+
+            if current - self.start_time >= 8:
+                self.change_ghosts_state("chase")
+
+    def check_ghosts_colision(self):
+        player_pos = self.player.cell
+        player_progress = self.player.progress
+        player_direc = self.player.move_direction
+
+        # check if there is any ghost nearby
+        for ghost in self.ghosts:
+            ghost_pos = ghost.old_cell
+            ghost_progress = ghost.progress
+            ghost_direct = (ghost.x, ghost.y) - ghost_pos
+
+            # check upper cell
+            if player_pos + Vector2(0, -1) == ghost_pos:
+                # calculate pos of player head
+                # calculate pos of ghost tail
+                player_head = player_pos + player_progress * player_direc + Vector2(0, 0.16) # 10 pixels
+                ghost_tail = ghost_pos + ghost_progress * ghost_direct + Vector2(0, 0.91)  # 55 pixel out of 65
+
+                if ghost_tail.y >= player_head.y:
+                    print("entered here")
+                    if self.ghosts_mode == "frightened":
+                        ghost.mode = "eaten"
+                        ghost.update_path(player_pos, player_direc)
+                    else:
+                        self.player.lose_life()
+
+
+            # check downer cell
+            elif player_pos + Vector2(0, 1) == ghost_pos:
+                pass
+
+            # check left cell
+            elif player_pos + Vector2(-1, 0) == ghost_pos:
+                pass
+
+            # check right cell
+            elif player_pos + Vector2(1, 0) == ghost_pos:
+                pass
 
     @staticmethod
-    def set_pacgums(grid: list[list[int]]) -> tuple[list[tuple], list[tuple]]:
+    def set_pacgums(grid: list[list[int]]) -> tuple[list[tuple], dict[tuple, bool]]:
         percentage = 50 / 100.0
         super_pacgums = [(0, 0), (0, len(grid) - 1), (len(grid[0]) - 1, 0), (len(grid[0]) - 1, len(grid) - 1)]
         pacgums = {}
 
         for y in range(len(grid)):
-            pacgums[y] = []
             for x in range(len(grid[0])):
                 if grid[y][x] == 15:
-                    pacgums[y].append(False)
+                    pacgums[(x, y)] = False
                     continue
                 if (x, y) not in super_pacgums and random.random() < percentage :  # we can add a %80 of set pacgums or not
-                    pacgums[y].append(True)
+                    pacgums[(x, y)] = True
                 else :
-                    pacgums[y].append(False)
+                    pacgums[(x, y)] = False
 
         return super_pacgums, pacgums
