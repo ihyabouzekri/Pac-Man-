@@ -25,10 +25,10 @@ class Engine:
         # speeds
         self.player_speed = 5 * config["cell_size"]
         self.ghosts_speed = {
-                "red": 2 * config["cell_size"],
-                "orange": 2.5 * config["cell_size"],
-                "blue": 3 * config["cell_size"],
-                "pink": 2.8 * config["cell_size"]
+                "red": 1 * config["cell_size"],
+                "orange": 1 * config["cell_size"],
+                "blue": 1 * config["cell_size"],
+                "pink": 1 * config["cell_size"]
                 }
 
         # level tracker
@@ -69,7 +69,6 @@ class Engine:
             if not ghost.path:  # if the ghost has no path, update it
                 ghost.update_path(
                     self.player.cell, self.player.move_direction)
-
             ghost.move()
 
     def _check_colisions(self):

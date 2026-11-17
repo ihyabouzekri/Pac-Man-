@@ -1,4 +1,4 @@
-import random, pygame, time, sys
+import random, pygame, time, sys, math
 from mazegenerator.mazegenerator import MazeGenerator
 from .player import Player
 from src.ghosts import *
@@ -85,6 +85,9 @@ class Level:
 
     def __init__(self, config: dict, player_speed: float, ghosts_speed: dict[str, float]):
 
+        # config
+        self.config = config
+
         # maze + grid
         self.maze = Maze(config, config["width"], config["height"])
         self.grid = self.maze.grid
@@ -160,43 +163,34 @@ class Level:
                 self.change_ghosts_state("chase")
 
     def check_ghosts_colision(self):
-        player_pos = self.player.cell
-        player_progress = self.player.progress
-        player_direc = self.player.move_direction
+        # player positions: p_x1, p_x2, p_y1, p_y2
+        x, y = self.player.player_pos()
 
-        # check if there is any ghost nearby
+        p_x = x + 0.5
+        p_y = y + 0.5
+
         for ghost in self.ghosts:
-            ghost_pos = ghost.old_cell
-            ghost_progress = ghost.progress
-            ghost_direct = (ghost.x, ghost.y) - ghost_pos
+            x, y = ghost.ghost_pos()
 
-            # check upper cell
-            if player_pos + Vector2(0, -1) == ghost_pos:
-                # calculate pos of player head
-                # calculate pos of ghost tail
-                player_head = player_pos + player_progress * player_direc + Vector2(0, 0.16) # 10 pixels
-                ghost_tail = ghost_pos + ghost_progress * ghost_direct + Vector2(0, 0.91)  # 55 pixel out of 65
+            g_x = x + 0.5
+            g_y = y + 0.5
 
-                if ghost_tail.y >= player_head.y:
+            if math.dist((p_x, p_y), (g_x, g_y)) <= 0.5:
+                
+                if ghost.mode == "chase":
                     print("entered here")
-                    if self.ghosts_mode == "frightened":
-                        ghost.mode = "eaten"
-                        ghost.update_path(player_pos, player_direc)
-                    else:
-                        self.player.lose_life()
+                    self.player.lose_life()
+                    return
+                elif ghost.mode == "frightened":
+                    ghost.mode = "eaten"
+                    ghost.update_path(self.player.cell, self.player.move_direction)
+                    return
 
-
-            # check downer cell
-            elif player_pos + Vector2(0, 1) == ghost_pos:
-                pass
-
-            # check left cell
-            elif player_pos + Vector2(-1, 0) == ghost_pos:
-                pass
-
-            # check right cell
-            elif player_pos + Vector2(1, 0) == ghost_pos:
-                pass
+        # loop on ghosts
+        # ghost positions: g_x1, g_x2, g_y1, g_y2
+        # check against player postions (if (p_x1 < g_x1 < px2 or p_x1 < g_x2 < px2) and (p_y1 < g_y1 < py2 or p_y1 < g_y2 < py2))
+            # ghost_mode = "chase": lose life + respawn player (after 2 seconds)
+            # ghost_mode = "friethned": change ghost_mode = "eaten" + its path + respawn (after 2 seconds)
 
     @staticmethod
     def set_pacgums(grid: list[list[int]]) -> tuple[list[tuple], dict[tuple, bool]]:

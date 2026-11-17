@@ -29,6 +29,12 @@ class Ghost:
 
     def get_target_cell(self, pacman_pos, pacman_dir):
         raise NotImplementedError("Subclasses must implement get_target_cell")
+    
+    def ghost_pos(self) -> Vector2:
+        current_cell = Vector2(self.x, self.y)
+        direction = current_cell - self.old_cell  
+
+        return self.old_cell + self.progress * direction
 
     def find_frightened_target(self, pacman):
         px, py = int(pacman.x), int(pacman.y)
@@ -71,8 +77,7 @@ class Ghost:
                 self.mode = "chase"
 
     def draw(self, screen, cell_size):
-        direction = Vector2(self.x, self.y) - self.old_cell
-        pos = self.old_cell + self.progress * direction
+        pos = self.ghost_pos()
         
         screen.blit(self.image, ((pos.x + 1) * cell_size, (pos.y + 1) * cell_size))
 

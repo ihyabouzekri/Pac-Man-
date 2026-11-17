@@ -44,12 +44,16 @@ class Player:
             self.lives -= 1
             self.cell = self.respawn
             self.progress = 0
+            print(f"remaining lives: {self.lives}")
         else:
             raise ValueError("Game Over! (aaaaaaaaaaaaaaaaa !!!)")
 
     def add2score(self, score: int):
         self.score += score
     
+    def player_pos(self) -> Vector2:
+        return self.cell + self.progress * self.move_direction
+
     def _close_mouth(self, screen, cell_size, pos):
         if self.close_mouth:
             screen.blit(self.pac_back, ((pos.x + 1) * cell_size,
@@ -110,7 +114,7 @@ class Player:
         self.facing_right = False if self.move_direction.x == -1 else True
 
     def draw_player(self, screen, cell_size):
-        pos = self.cell + self.move_direction * self.progress
+        pos = self.player_pos()
         
         if self.move_direction.y > 0:
             image = self.pac_right_down if self.facing_right else self.pac_left_down
