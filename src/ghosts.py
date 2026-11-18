@@ -1,5 +1,5 @@
 from .bfs import pathfinding
-import pygame
+import pygame, time
 from pygame import Vector2
 
 
@@ -19,13 +19,20 @@ class Ghost:
         self.progress = 0
         self.old_cell = Vector2(spawn)
 
+        # flags
+        self.eaten_timer = 0
+
+        # shared images
+        self.frightened_image = pygame.image.load("graphics/ghosts/frightened_ghost.png")
+        self.eaten_image = pygame.image.load("graphics/ghosts/eaten_ghost.png")
+
     def set_path(self, target):
         max_y = self.grid_x
         max_x = self.grid_y
         tx = max(0, min(target.x, max_x))
         ty = max(0, min(target.y, max_y))
 
-        self.path = pathfinding(self.grid, (self.x, self.y), (tx, ty))
+        return pathfinding(self.grid, (self.x, self.y), (tx, ty))
 
     def get_target_cell(self, pacman_pos, pacman_dir):
         raise NotImplementedError("Subclasses must implement get_target_cell")
@@ -48,17 +55,24 @@ class Ghost:
 
     def update_path(self, pacman, direction):
         if self.mode == "eaten":
-            self.set_path(Vector2(self.spawn))
             if (self.x, self.y) == self.spawn:
-                self.mode = "chase"
-            return
+                if not self.eaten_timer:
+                    self.eaten_timer = time.perf_counter()
+                else:
+                    now = time.perf_counter()
+                    if now - self.eaten_timer > 3:
+                        self.mode = "chase"
+                        self.eaten_timer = 0
+                return
+            
+            self.path = self.set_path(Vector2(self.spawn))
 
-        if self.mode == "frightened":
-            self.set_path(Vector2(self.find_frightened_target(pacman)))  # to aprove after
+        elif self.mode == "frightened":
+            self.path = self.set_path(Vector2(self.find_frightened_target(pacman)))  # to aprove after
 
-        if self.mode == "chase":
+        elif self.mode == "chase":
             target = self.get_target_cell(pacman, direction)
-            self.set_path(Vector2(target))
+            self.path = self.set_path(Vector2(target))[:4]
 
     def move(self):
         if self.path:  # Check if there are still positions left in the path
@@ -73,13 +87,17 @@ class Ghost:
             if self.progress <= 1:
                 self.progress += self.vitess
 
-            if self.mode == "eaten":
-                self.mode = "chase"
-
     def draw(self, screen, cell_size):
         pos = self.ghost_pos()
         
-        screen.blit(self.image, ((pos.x + 1) * cell_size, (pos.y + 1) * cell_size))
+        if self.mode == "chase":    
+            image = self.image
+        elif self.mode == "frightened":
+            image = self.frightened_image
+        elif self.mode == "eaten":
+            image = self.eaten_image
+
+        screen.blit(image, ((pos.x + 1) * cell_size, (pos.y + 1) * cell_size))
 
 
 class RedGhost(Ghost):

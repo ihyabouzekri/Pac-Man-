@@ -22,17 +22,8 @@ class Engine:
         config["cell_size"], config["width"], config["height"] = 65, 17, 17
         self.config = config
 
-        # speeds
-        self.player_speed = 5 * config["cell_size"]
-        self.ghosts_speed = {
-                "red": 1 * config["cell_size"],
-                "orange": 1 * config["cell_size"],
-                "blue": 1 * config["cell_size"],
-                "pink": 1 * config["cell_size"]
-                }
-
         # level tracker
-        self.level = Level(config, self.player_speed, self.ghosts_speed)
+        self.level = Level(config)
 
         # maze, player, ghosts
         self.maze = self.level.maze
@@ -49,6 +40,17 @@ class Engine:
              (config["height"] * cell_size) + (cell_size * 2)))
 
         pygame.display.set_caption("Our PacMan :D")
+        self.maze.load_images()
+    
+    def lunch_new_level(self):
+        Level.speed += 0.25  # adjust speed
+        Level.level_number += 1
+        self.level =  Level(self.config)
+
+        # update attributes
+        self.maze = self.level.maze
+        self.player = self.level.player
+        self.ghosts = self.level.ghosts
         self.maze.load_images()
 
     def draw_elements(self):
@@ -77,9 +79,12 @@ class Engine:
         self.level.check_ghosts_timer()
 
         # colision with ghosts (only if the mode is not cheat)
-        if self.level.play_mode == "normal":
+        if self.level.play_mode == "normal" and self.player.touchable:
             self.level.check_ghosts_colision()
 
+        if not self.player.touchable:  # player become untouchable when its eaten by ghost for 3 seconds, this condition is true as long as check_player_timer didnt change the state 
+            self.level.check_player_timer()
+        
         # check if level is completed
         self.level.check_level_state()
 
@@ -109,12 +114,23 @@ def main():
                 engine.change_player_direction(event)
 
         # count distance + update player corrdinate (move player)
-        engine.move_elements()
-        engine.draw_elements()
-        pygame.display.update()
+        try:
+            engine.move_elements()
+            engine.draw_elements()
+            pygame.display.update()
+        
+        except SystemExit:
+            if Level.level_number >= 10:
+                break
+            engine.lunch_new_level()
+        
+        except ValueError:
+            print("Game Over!")
+            break
 
         clock.tick(60)
 
+    pygame.quit()
 
 if __name__ == "__main__":
 

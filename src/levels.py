@@ -82,11 +82,21 @@ class Maze:
 class Level:
 
     level_number = 1
+    speed = 1.25
 
-    def __init__(self, config: dict, player_speed: float, ghosts_speed: dict[str, float]):
+    def __init__(self, config: dict):
 
         # config
         self.config = config
+
+        # speeds
+        self.player_speed = 4 * config["cell_size"]
+        self.ghosts_speed = {
+                "red": 1 * Level.speed * config["cell_size"],
+                "orange": 1 * Level.speed * config["cell_size"],
+                "blue": 1 * Level.speed * config["cell_size"],
+                "pink": 1 * Level.speed * config["cell_size"]
+                }
 
         # maze + grid
         self.maze = Maze(config, config["width"], config["height"])
@@ -98,11 +108,11 @@ class Level:
         self.eaten_gums = 0
 
         # player
-        self.player = Player(self.grid, player_speed, config["cell_size"], respawn=(config["width"] // 2, config["height"] // 2))
+        self.player = Player(self.grid, self.player_speed, config["cell_size"], respawn=(config["width"] // 2, config["height"] // 2))
         self.play_mode = "normal"
 
         # ghosts
-        self.ghosts = self._create_ghosts(ghosts_speed, config["cell_size"])
+        self.ghosts = self._create_ghosts(self.ghosts_speed, config["cell_size"])
         self.ghosts_mode = "chase"
 
     def _count_gums(self):
@@ -144,15 +154,15 @@ class Level:
         self.ghosts_mode = mode
         
         for ghost in self.ghosts:
-            ghost.mode = mode
-            ghost.update_path(self.player.cell, self.player.move_direction)
+            if ghost.mode != "eaten":
+                ghost.mode = mode
+                ghost.update_path(self.player.cell, self.player.move_direction)
             # start a counter
             self.start_time = time.perf_counter()
     
     def check_level_state(self):
-        if self.total_gums == self.eaten_gums and not self.super_pacgums:
+        if self.total_gums == self.eaten_gums:
             print("you finished this level")
-            pygame.quit()
             sys.exit()
         
     def check_ghosts_timer(self):
@@ -161,6 +171,12 @@ class Level:
 
             if current - self.start_time >= 8:
                 self.change_ghosts_state("chase")
+    
+    def check_player_timer(self):
+        now = time.perf_counter()
+
+        if now - self.player.respawn_timer >= 5:
+            self.player.touchable = True
 
     def check_ghosts_colision(self):
         # player positions: p_x1, p_x2, p_y1, p_y2
@@ -178,8 +194,9 @@ class Level:
             if math.dist((p_x, p_y), (g_x, g_y)) <= 0.5:
                 
                 if ghost.mode == "chase":
-                    print("entered here")
                     self.player.lose_life()
+                    self.player.touchable = False
+                    self.player.respawn_timer = time.perf_counter()
                     return
                 elif ghost.mode == "frightened":
                     ghost.mode = "eaten"

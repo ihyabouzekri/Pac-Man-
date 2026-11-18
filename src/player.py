@@ -1,4 +1,4 @@
-import pygame
+import pygame, time
 from pygame import Vector2
 
 
@@ -9,7 +9,7 @@ class Player:
                  cell_size: int,
                  respawn: Vector2,
                  lives: int = 3):
-        self.respawn = Vector2(respawn)
+        self.respawn = respawn
         self.cell = Vector2(respawn)  # always integers (copy, so the default isn't shared)
         self.progress = 0.0           # 0..1 toward the next cell
         self.lives = lives
@@ -19,6 +19,8 @@ class Player:
         self.grid = grid  # The player needs access to the grid to check walls
         self.move_direction = Vector2(1, 0)
         self.next_direction = Vector2(1, 0)
+        self.touchable = True
+        self.respawn_timer = 0
 
         self.pac_left_down = pygame.image.load(
             "graphics/pac_man/pac_left_down.png")
@@ -42,9 +44,8 @@ class Player:
     def lose_life(self):
         if self.lives > 0:
             self.lives -= 1
-            self.cell = self.respawn
+            self.cell = Vector2(self.respawn)
             self.progress = 0
-            print(f"remaining lives: {self.lives}")
         else:
             raise ValueError("Game Over! (aaaaaaaaaaaaaaaaa !!!)")
 

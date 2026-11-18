@@ -33,7 +33,7 @@ def pathfinding(grid, start, end, num_paths=3):
             while node is not None:
                 path.append(node)
                 node = parents[node]
-            paths.add(tuple(path[::-1][1:7]))
+            paths.add(tuple(path[::-1][1:]))
 
         for neighbor in graph.get(node, []):
             if neighbor not in parents:
