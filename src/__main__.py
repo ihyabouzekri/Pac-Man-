@@ -1,9 +1,65 @@
-from mazegenerator import MazeGenerator
-from src.validation import ConfigValidator
-import sys, time, pygame, commentjson
-from src.player import Player
+from engine import Engine
 from src.levels import Level
+from src.validation import ConfigValidator
+import commentjson
+import sys
+import pygame
 
+WIDTH, HEIGHT = 1600, 1800
+pygame.init()
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Game Menu:")
+clock = pygame.time.Clock()
+
+TITLE_FONT = pygame.font.Font(None, 200)
+SUB_TITLE_FONT = pygame.font.Font(None, 100)
+SCORES_FONT = pygame.font.Font(None, 60)
+
+BTN_W = 300
+BTN_H = 40
+BTN_X = (WIDTH - BTN_W) // 2
+
+TITLE_COLOR = (255, 255, 0)
+ACCENT = (255, 184, 82)
+
+BACK_X, BACK_Y, BACK_W, BACK_H = 200, 400, 400, 40
+BACK_COLOR = (0, 100, 100)
+
+BTN_COLOR = (33, 33, 222)       # classic maze blue
+BTN_HOVER = (60, 60, 255)       # lighter blue when the mouse is over it
+BTN_BORDER = (255, 255, 0)      # yellow outline (optional)
+BACK_COLOR = (120, 0, 0)        # dark red for Back / Exit buttons
+
+TEXT_DIM = (150, 150, 170)      # gray, for hints like "Press ESC"
+TEXT_COLOR = (255, 255, 255)    # white
+BG = (0, 0, 20)
+
+def put_box(surface, x, y, w, h, color):
+    box = pygame.Surface((w, h))
+    for by in range(h):
+        for bx in range(w):
+            box.set_at((bx, by), color)
+    surface.blit(box, (x, y))
+
+def put_string(surface, x, y , text, color, font):
+    text_surf = font.render(text, False, color)
+    surface.blit(text_surf, (x, y))
+
+def is_clicked(mx, my, bx, by, bw, bh):
+    return bx <= mx <= bx + bw and by <= my <= by + bh
+
+highscores = [
+    ("ACEDFGHIJK", 9850),
+    ("NEO", 8700),
+    ("MAX", 7650),
+    ("ZED", 6900),
+    ("KAI", 6100),
+    ("LUX", 5400),
+    ("REX", 4800),
+    ("SKY", 4200),
+    ("SAM", 3500),
+    ("BOB", 2900),
+]
 
 def get_config(config: str) -> dict:
     try:
@@ -14,106 +70,28 @@ def get_config(config: str) -> dict:
         raise ValueError("invalid format on config file:", config)
     return content
 
-
-class Engine:
-
-    def __init__(self, config: dict):
-        # maze dimentions
-        config["cell_size"], config["width"], config["height"] = 65, 17, 17
-        self.config = config
-
-        # level tracker
-        self.level = Level(config)
-
-        # maze, player, ghosts
-        self.maze = self.level.maze
-        self.player = self.level.player
-        self.ghosts = self.level.ghosts
-
-    def prepare_display(self):
-        config = self.config
-        cell_size = config["cell_size"]
-
-        pygame.init()
-        self.screen = pygame.display.set_mode(
-            ((config["width"] * cell_size) + (cell_size * 2),
-             (config["height"] * cell_size) + (cell_size * 2)))
-
-        pygame.display.set_caption("Our PacMan :D")
-        self.maze.load_images()
-    
-    def lunch_new_level(self):
-        Level.speed += 0.25  # adjust speed
-        Level.level_number += 1
-        self.level =  Level(self.config)
-
-        # update attributes
-        self.maze = self.level.maze
-        self.player = self.level.player
-        self.ghosts = self.level.ghosts
-        self.maze.load_images()
-
-    def draw_elements(self):
-        self.screen.fill((10, 5, 5))
-        self.maze.draw_maze(self.screen, self.config["cell_size"])
-        self.maze.draw_gums(self.screen, self.level.pacgums, self.level.super_pacgums, self.config["cell_size"])
-        self.player.draw_player(self.screen, self.config["cell_size"])
-
-        # draw ghosts
-        for ghost in self.ghosts:
-            ghost.draw(self.screen, self.config["cell_size"])
-
-    def change_player_direction(self, event):
-        self.player.change_direction(event)
-
-    def _move_ghosts(self):
-        for ghost in self.ghosts:
-            if not ghost.path:  # if the ghost has no path, update it
-                ghost.update_path(
-                    self.player.cell, self.player.move_direction)
-            ghost.move()
-
-    def _check_colisions(self):
-        self.level.check_gums()
-        self.level.check_supergums()  # incease gums eated +1 if normal gum, change ghost ghosts.mode + ghost.update_path()
-        self.level.check_ghosts_timer()
-
-        # colision with ghosts (only if the mode is not cheat)
-        if self.level.play_mode == "normal" and self.player.touchable:
-            self.level.check_ghosts_colision()
-
-        if not self.player.touchable:  # player become untouchable when its eaten by ghost for 3 seconds, this condition is true as long as check_player_timer didnt change the state 
-            self.level.check_player_timer()
-        
-        # check if level is completed
-        self.level.check_level_state()
-
-    def move_elements(self):
-        self.player.move()
-        self._move_ghosts()
-        # colision with pacgums and super pacgums 
-        self._check_colisions()
-
-
-def main():
-    # import the config from argv[1]
-    config = get_config(sys.argv[1])
+state = "MENU"
+config = get_config(sys.argv[1])
     # create the engine (maze, )
-    engine = Engine(config)
+engine = Engine(config)
 
-    engine.prepare_display()
-
-    clock = pygame.time.Clock()
-    while True:
-        for event in pygame.event.get():  # does this has anything to do with condition varaibel and mutex of queue?
-            if event.type == pygame.QUIT:
-                pygame.quit()
-                sys.exit()
-
-            if event.type == pygame.KEYDOWN:
-                engine.change_player_direction(event)
-
-        # count distance + update player corrdinate (move player)
+def draw_state():
+    if state == "MENU":
+        # put_box(screen, 0, 200, 1600, 200, BTN_COLOR)
+        put_string(screen, 360, 250, "GAME MENU", TITLE_COLOR, TITLE_FONT)
+    
+        put_box(screen, 500, 700, 600, 150, BTN_COLOR)
+        put_string(screen, 610, 750, "Start Game", TITLE_COLOR, SUB_TITLE_FONT)
+    
+        put_box(screen, 500, 900, 600, 150, BTN_COLOR)
+        put_string(screen, 530, 950, "View Highscores", TITLE_COLOR, SUB_TITLE_FONT)
+    
+        put_box(screen, 500, 1100, 600, 150, BTN_COLOR)
+        put_string(screen, 600, 1150, "Instructions", TITLE_COLOR, SUB_TITLE_FONT)
+    
+        put_box(screen, 500, 1300, 600, 150, BTN_COLOR)
+        put_string(screen, 720, 1350, "Exit", TITLE_COLOR, SUB_TITLE_FONT)
+    elif state == "GAME":
         try:
             engine.move_elements()
             engine.draw_elements()
@@ -121,17 +99,70 @@ def main():
         
         except SystemExit:
             if Level.level_number >= 10:
-                break
+                return
             engine.lunch_new_level()
         
         except ValueError:
             print("Game Over!")
-            break
+            return
+    elif state == "SCORES":
+        put_box(screen, 0, 200, 1600, 200, BTN_COLOR)
+        put_string(screen, 360, 250, "High Scores:", TITLE_COLOR, TITLE_FONT)
 
+        y = 600
+        x = 500
+        for idx, mem in enumerate(highscores[:10]):
+            name, score = mem
+
+            put_box(screen, x, y, 600, 60, BTN_COLOR)
+            put_string(screen, x + 20, y + 10, f"{idx + 1}_{name}-{score}pts", TITLE_COLOR, SCORES_FONT)
+            y += 80
+
+        put_box(screen, 500, 1500, 600, 150, BTN_COLOR)
+        put_string(screen, 720, 1550, "BACK", TITLE_COLOR, SUB_TITLE_FONT)
+
+def main():
+    global state
+    engine.prepare_display(screen)
+
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                mx, my = event.pos
+
+                if state == "MENU":
+                    if is_clicked(mx, my, 500, 700, 600, 150):# start game
+                        print("start game clicked")
+                        state = "GAME"
+                    elif is_clicked(mx, my, 500, 900, 600, 150):
+                        print("highscores clicked")
+                        state = "SCORES"
+                    elif is_clicked(mx, my, 500, 1100, 600, 150):
+                        print("instructions clicked")
+                    elif is_clicked(mx, my, 500, 1300, 600, 150):
+                        print("exit clicked")
+                        pygame.quit()
+                        sys.exit()
+                elif state == "SCORES":
+                    if is_clicked(mx, my, 500, 1500, 600, 150):
+                        state = "MENU"
+            elif state == "GAME":
+                if event.type == pygame.KEYDOWN:
+                    engine.change_player_direction(event)
+        screen.fill(BG)
+        # if state == "MENU":
+        #     #read clicks
+        #     ...
+        # else:
+        #     #wait for esc
+        #     ...
+        draw_state()
+        pygame.display.flip()
         clock.tick(60)
 
-    pygame.quit()
-
 if __name__ == "__main__":
-
     main()
