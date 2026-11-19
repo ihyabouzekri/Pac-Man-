@@ -55,10 +55,19 @@ class Engine:
         self.player = self.level.player
         self.ghosts = self.level.ghosts
         self.maze.load_images()
+    
+    def _level_info(self) -> dict:
+        return {
+            "level": str(Level.level_number),
+            "lives": Player.lives,
+            "time": self.level.level_time - self.level.passed_time,
+            "score": Player.score,
+            "mode": self.level.play_mode
+        }
 
     def draw_elements(self):
         self.screen.fill((10, 5, 5))
-        self.maze.draw_maze(self.screen, self.config["cell_size"])
+        self.maze.draw_maze(self.screen, self.config["cell_size"], self._level_info())
         self.maze.draw_gums(self.screen, self.level.pacgums, self.level.super_pacgums, self.config["cell_size"])
         self.player.draw_player(self.screen, self.config["cell_size"])
 

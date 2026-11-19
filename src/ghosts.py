@@ -99,7 +99,7 @@ class Ghost:
         elif self.mode == "eaten":
             image = self.eaten_image
 
-        screen.blit(image, ((pos.x + 1) * cell_size, (pos.y + 1) * cell_size))
+        screen.blit(image, (pos.x * cell_size + 238, pos.y * cell_size + 261))
 
 
 class RedGhost(Ghost):

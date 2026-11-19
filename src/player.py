@@ -4,16 +4,16 @@ from pygame import Vector2
 
 # cell_size is only used to convert pixels/sec into cells/frame and for drawing
 class Player:
+    score = 0
+    lives = 3
+
     def __init__(self, grid: list[list[int]],
                  speed: int,  # pixels/sec
                  cell_size: int,
-                 respawn: Vector2,
-                 lives: int = 3):
+                 respawn: Vector2):
         self.respawn = respawn
         self.cell = Vector2(respawn)  # always integers (copy, so the default isn't shared)
         self.progress = 0.0           # 0..1 toward the next cell
-        self.lives = lives
-        self.score = 0
         self.cell_size = cell_size
         self.speed = speed / 60 / cell_size  # cells per frame
         self.grid = grid  # The player needs access to the grid to check walls
@@ -42,23 +42,23 @@ class Player:
         self.counter = 0
 
     def lose_life(self):
-        if self.lives > 0:
-            self.lives -= 1
+        if self.lives > 1:
+            Player.lives -= 1
             self.cell = Vector2(self.respawn)
             self.progress = 0
         else:
             raise ValueError("Game Over! (aaaaaaaaaaaaaaaaa !!!)")
 
     def add2score(self, score: int):
-        self.score += score
+        Level.score += score
     
     def player_pos(self) -> Vector2:
         return self.cell + self.progress * self.move_direction
 
     def _close_mouth(self, screen, cell_size, pos):
         if self.close_mouth:
-            screen.blit(self.pac_back, ((pos.x + 1) * cell_size,
-                            (pos.y + 1) * cell_size))
+            screen.blit(self.pac_back, (pos.x * cell_size + 238,
+                            pos.y  * cell_size + 261))
             self.close_mouth = False
         else:
             if self.counter == 13:
@@ -128,7 +128,7 @@ class Player:
 
         self._close_mouth(screen, cell_size, pos)
             
-        screen.blit(image, ((pos.x + 1) * cell_size,
-                            (pos.y + 1) * cell_size))
+        screen.blit(image, (pos.x  * cell_size + 238,
+                            pos.y  * cell_size + 261))
 
     # check for colision (use self.coord, or compare self.cell for exact grid collisions)

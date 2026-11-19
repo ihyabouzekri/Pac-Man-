@@ -1,8 +1,8 @@
 {
-    "levels":[1, 2, 3],
-    "lives":3,
-    "difficulty":"normal",
-    "seed":42
+    "levels": [1, 2, 3],
+    "lives": 3,
+    "difficulty": "normal",
+    "seed": 42
 }
 // model_config = ConfigDict(extra="forbid")
 // levels: list[int]

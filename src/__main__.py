@@ -1,11 +1,11 @@
-from engine import Engine
+from src.engine import Engine
 from src.levels import Level
 from src.validation import ConfigValidator
 import commentjson
 import sys
 import pygame
 
-WIDTH, HEIGHT = 1600, 1800
+WIDTH, HEIGHT = 1600, 1700
 pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Game Menu:")
