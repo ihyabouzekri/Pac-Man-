@@ -6,8 +6,6 @@ import sys
 import pygame
 from src.game import Game
 
-BG = (25, 25, 25)
-
 
 def main():
     game = Game()
