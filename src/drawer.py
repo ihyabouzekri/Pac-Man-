@@ -1,3 +1,6 @@
+from src.validation import Highscores
+from pydantic import ValidationError
+import json
 import pygame
 
 # wall bit flags
@@ -5,6 +8,13 @@ N, E, S, W = 1, 2, 4, 8
 
 
 class Drawer:
+
+    try:
+        with open("pacman_scores.json", "r") as f:
+            highscores = Highscores.validate_json(f.read())[:10]
+    except Exception:
+        print("hhhhhh")
+        highscores = []
 
     alphanum = {
         "0": pygame.image.load("graphics/alphanumerique/0.png"),
@@ -71,6 +81,8 @@ class Drawer:
         self.pause = pygame.image.load("graphics/other_assets/pause.png")
         self.hscores = pygame.image.load("graphics/other_assets/high_scores.png")
         self.black_bg = pygame.image.load("graphics/other_assets/black_bg.jpg")
+        self.win = pygame.image.load("graphics/other_assets/you_win.png")
+        self.lose = pygame.image.load("graphics/other_assets/you_lose.png")
 
         # other assets
         self.info_bar_image = pygame.image.load("graphics/other_assets/info_bar.png")
@@ -174,18 +186,6 @@ class Drawer:
         self._draw_level_assets(screen, level)
         self._draw_maze_walls(screen, cell_size, level["grid"])
 
-    highscores = [
-        ("ACEDFGHIJK", 9850),
-        ("NEO", 8700),
-        ("MAX", 7650),
-        ("ZED", 6900),
-        ("KAI", 6100),
-        ("LUX", 5400),
-        ("REX", 4800),
-        ("SKY", 4200),
-        ("SAM", 3500),
-        ("BOB", 2900),
-    ]
 
     @staticmethod
     def put_str(game, n, name, score, y):
@@ -213,10 +213,24 @@ class Drawer:
                 x += 45
 
     @staticmethod
+    def put_name(game, x, y):
+        map = game.alphanum
+        for c in game.name:
+            if c.isalpha():
+                game.screen.blit(map.get(c.lower()), (x, y))
+                if c in ('m', 'M', 'w', 'W'):
+                    x += 55
+                elif c in ('i', 'I'):
+                    x += 37
+                else:
+                    x += 45
+
+    @staticmethod
     def print_scores(game):
         y = 500
         n = 1
-        for name , score in Drawer.highscores:
+        scores = sorted(Drawer.highscores[:10], key= lambda x:x[1], reverse=True)
+        for name , score in scores:
             Drawer.put_str(game, str(n), name, str(score), y)
             n += 1
             y += 80

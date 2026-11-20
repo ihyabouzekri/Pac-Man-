@@ -74,7 +74,7 @@ class Ghost:
             target = self.get_target_cell(pacman, direction)
             self.path = self.set_path(Vector2(target))[:4]
             if not self.path:
-                self.path = self.set_path(Vector2(pacman))[:3]
+                self.path = self.set_path(Vector2(pacman))
 
     def move(self):
         if self.path:  # Check if there are still positions left in the path
