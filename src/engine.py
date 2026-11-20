@@ -1,74 +1,42 @@
 from mazegenerator import MazeGenerator
-from src.validation import ConfigValidator
-import sys, time, pygame, commentjson
+import sys, time, pygame
 from src.player import Player
 from src.levels import Level
-
-
-def get_config(config: str) -> dict:
-    try:
-        with open(config, "r") as f:
-            content = commentjson.load(f)
-        ConfigValidator(**content)
-    except Exception:
-        raise ValueError("invalid format on config file:", config)
-    return content
+from src.drawer import Drawer
 
 
 class Engine:
 
-    def __init__(self, config: dict):
+    def __init__(self, config: dict, screen):
         # maze dimentions
         config["cell_size"], config["width"], config["height"] = 65, 17, 17
         self.config = config
+        self.screen = screen
+        self.drawer = Drawer()
+        self.drawer.load_images()
 
-        # level tracker
-        self.level = Level(config)
-
-        # maze, player, ghosts
-        self.maze = self.level.maze
-        self.player = self.level.player
-        self.ghosts = self.level.ghosts
-
-    def prepare_display(self, screen=None):
-        config = self.config
-        cell_size = config["cell_size"]
-
-        pygame.init()
-        if not screen:
-            self.screen = pygame.display.set_mode(
-                ((config["width"] * cell_size) + (cell_size * 2),
-                 (config["height"] * cell_size) + (cell_size * 2)))
-        else:
-            self.screen = screen
-
-        pygame.display.set_caption("Our PacMan :D")
-        self.maze.load_images()
-    
-    def lunch_new_level(self):
-        Level.speed += 0.25  # adjust speed
-        Level.level_number += 1
-        self.level =  Level(self.config)
+    def lunch_new_level(self, level_num):
+        self.level =  Level(self.config, level_num)
 
         # update attributes
-        self.maze = self.level.maze
         self.player = self.level.player
         self.ghosts = self.level.ghosts
-        self.maze.load_images()
+
     
     def _level_info(self) -> dict:
         return {
-            "level": str(Level.level_number),
+            "level": str(self.level.level_number),
             "lives": Player.lives,
             "time": self.level.level_time - self.level.passed_time,
             "score": Player.score,
-            "mode": self.level.play_mode
+            "mode": self.level.play_mode,
+            "grid": self.level.grid
         }
 
     def draw_elements(self):
-        self.screen.fill((10, 5, 5))
-        self.maze.draw_maze(self.screen, self.config["cell_size"], self._level_info())
-        self.maze.draw_gums(self.screen, self.level.pacgums, self.level.super_pacgums, self.config["cell_size"])
+        self.screen.blit(self.drawer.black_bg)
+        self.drawer.draw_maze(self.screen, self.config["cell_size"], self._level_info())
+        self.drawer.draw_gums(self.screen, self.level.pacgums, self.level.super_pacgums, self.config["cell_size"])
         self.player.draw_player(self.screen, self.config["cell_size"])
 
         # draw ghosts
@@ -85,7 +53,7 @@ class Engine:
                     self.player.cell, self.player.move_direction)
             ghost.move()
 
-    def _check_colisions(self):
+    def check_colisions(self):
         self.level.check_gums()
         self.level.check_supergums()  # incease gums eated +1 if normal gum, change ghost ghosts.mode + ghost.update_path()
         self.level.check_ghosts_timer()
@@ -95,55 +63,37 @@ class Engine:
             self.level.check_ghosts_colision()
 
         if not self.player.touchable:  # player become untouchable when its eaten by ghost for 3 seconds, this condition is true as long as check_player_timer didnt change the state 
-            self.level.check_player_timer()
-        
-        # check if level is completed
-        self.level.check_level_state()
+            self.player.check_player_timer()
 
     def move_elements(self):
         self.player.move()
         self._move_ghosts()
-        # colision with pacgums and super pacgums 
-        self._check_colisions()
+        # colision with pacgums and super pacgums
+    
+    def check_level_state(self):
+        level = self.level
 
+        if level.total_gums == level.eaten_gums:
+            print("you finished this level")
+            sys.exit()
 
-def main():
-    # import the config from argv[1]
-    config = get_config(sys.argv[1])
-    # create the engine (maze, )
-    engine = Engine(config)
+        now = time.perf_counter()
+        level.passed_time = now - level.level_start_time - level.time_paused
 
-    engine.prepare_display()
+        if level.level_time - level.passed_time <= 0:
+            raise ValueError("GAME OVER")
+    
+    def save_pause_time(self):
+        self.level.pause_start_time = time.perf_counter()
+    
+    def calculate_paused_time(self):
+        paused_time = time.perf_counter() - self.level.pause_start_time
+        self.level.time_paused += paused_time
 
-    clock = pygame.time.Clock()
-    while True:
-        for event in pygame.event.get():  # does this has anything to do with condition varaibel and mutex of queue?
-            if event.type == pygame.QUIT:
-                pygame.quit()
-                sys.exit()
+    def pause_time(self):
+        # level_timer
+        self.level_time = 110
+        self.level_start_time = time.perf_counter()
+        self.passed_time = 0
 
-            if event.type == pygame.KEYDOWN:
-                engine.change_player_direction(event)
-
-        # count distance + update player corrdinate (move player)
-        try:
-            engine.move_elements()
-            engine.draw_elements()
-            pygame.display.update()
         
-        except SystemExit:
-            if Level.level_number >= 10:
-                break
-            engine.lunch_new_level()
-        
-        except ValueError:
-            print("Game Over!")
-            break
-
-        clock.tick(60)
-
-    pygame.quit()
-
-if __name__ == "__main__":
-
-    main()

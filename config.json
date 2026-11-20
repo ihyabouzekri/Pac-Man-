@@ -1,7 +1,6 @@
 {
-    "levels": [1, 2, 3],
-    "lives": 3,
-    "difficulty": "normal",
+    "levels": [3],
+    "difficulty": "cheat",
     "seed": 42
 }
 // model_config = ConfigDict(extra="forbid")

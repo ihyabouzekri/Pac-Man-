@@ -131,4 +131,9 @@ class Player:
         screen.blit(image, (pos.x  * cell_size + 238,
                             pos.y  * cell_size + 261))
 
+    def check_player_timer(self):
+        now = time.perf_counter()
+
+        if now - self.respawn_timer >= 5:
+            self.touchable = True
     # check for colision (use self.coord, or compare self.cell for exact grid collisions)

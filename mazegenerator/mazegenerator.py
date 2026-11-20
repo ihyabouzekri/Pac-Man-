@@ -25,6 +25,7 @@ class MazeGenerator:
         self._path: list[list[int]] = []
         self._shortest_path: str | bool = False
         self.generate(self._seed)
+
         return None
 
     @property

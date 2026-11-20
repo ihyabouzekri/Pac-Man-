@@ -5,8 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 class ConfigValidator(BaseModel):
     model_config = ConfigDict(extra="forbid")
     levels: list[int] = Field(min_length=1)
-    lives: int
-    difficulty: Literal["normal", "hardcore"]
+    difficulty: Literal["normal", "cheat"]
     seed: int
 
     @model_validator(mode="after")
