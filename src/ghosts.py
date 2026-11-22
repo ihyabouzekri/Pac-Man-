@@ -43,6 +43,10 @@ class Ghost:
 
         return self.old_cell + self.progress * direction
 
+    def _not_frightened(self):
+        now = time.perf_counter()
+        return now - self.frightened_timer >= 8
+
     def find_frightened_target(self, pacman):
         px, py = int(pacman.x), int(pacman.y)
         corners = [
@@ -61,7 +65,7 @@ class Ghost:
                 else:
                     now = time.perf_counter()
                     if now - self.eaten_timer > 3:
-                        self.mode = "chase"
+                        self.mode = "chase" if self._not_frightened() else "frightened"
                         self.eaten_timer = 0
                 return
             
@@ -74,7 +78,7 @@ class Ghost:
             target = self.get_target_cell(pacman, direction)
             self.path = self.set_path(Vector2(target))[:4]
             if not self.path:
-                self.path = self.set_path(Vector2(pacman))
+                self.path = self.set_path(Vector2(pacman))[:3]
 
     def move(self):
         if self.path:  # Check if there are still positions left in the path

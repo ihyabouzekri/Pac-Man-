@@ -1,24 +1,16 @@
-import json
-from src.engine import Engine
-from src.levels import Level
-from src.validation import ConfigValidator
-import commentjson
-import sys
-import pygame
+import json, sys, pygame
 from src.game import Game
 
 
 def main():
     game = Game()
-    user_name = ""
 
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 with open("pacman_scores.json", "w") as f:
                     json.dump(game.engine.drawer.highscores[:10],f)
-                pygame.quit()
-                sys.exit()
+                return
 
             # check mouse click
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -42,4 +34,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+        pygame.quit()
+    except (KeyboardInterrupt, OSError) as e:
+        print("An error occurred:", e)

@@ -10,7 +10,8 @@ class Level:
 
         # config
         self.config = config
-        self.speed = 1 + (level_num * 0.25)
+
+        self.speed = 0.5 + (level_num * 0.25)
         self.level_number = level_num
 
         # speeds
@@ -54,6 +55,14 @@ class Level:
 
         return maze_obj.maze
 
+    def _create_ghosts(self, ghosts_speed: dict[str, float], cell_size):
+        return [
+            RedGhost(self.grid, ghosts_speed["red"], cell_size),
+            OrangeGhost(self.grid, ghosts_speed["orange"], cell_size),
+            PinkGhost(self.grid, ghosts_speed["pink"], cell_size),
+            BlueGhost(self.grid, ghosts_speed["blue"], cell_size)
+        ]
+
     @staticmethod
     def _count_gums(pacgums):
         total = 0
@@ -72,6 +81,26 @@ class Level:
             self.eaten_gums += 1
             Player.score += 1
 
+    def change_ghosts_mode(self, mode):
+        self.ghosts_mode = mode
+        
+        for ghost in self.ghosts:
+            if ghost.mode != "eaten":
+                ghost.mode = mode
+                ghost.update_path(self.player.cell, self.player.move_direction)
+
+        # start a counter
+        self.frightened_timer = time.perf_counter()
+        for ghost in self.ghosts:
+            ghost.frightened_timer = self.frightened_timer
+
+    def check_ghosts_timer(self):
+        if self.ghosts_mode == "frightened":
+            current = time.perf_counter()
+
+            if current - self.frightened_timer >= 8:
+                self.change_ghosts_mode("chase")
+
     def check_supergums(self):
         player = (int(self.player.cell.x), int(self.player.cell.y))
         super_gums = self.super_pacgums
@@ -82,65 +111,7 @@ class Level:
                 Player.score += 5
 
                 # update ghost state and path (superpac gum was eaten by the player)
-                self.change_ghosts_state("frightened")
-
-    def _create_ghosts(self, ghosts_speed: dict[str, float], cell_size):
-        return [
-            RedGhost(self.grid, ghosts_speed["red"], cell_size),
-            OrangeGhost(self.grid, ghosts_speed["orange"], cell_size),
-            PinkGhost(self.grid, ghosts_speed["pink"], cell_size),
-            BlueGhost(self.grid, ghosts_speed["blue"], cell_size)
-        ]
-    
-    def change_ghosts_state(self, mode):
-        self.ghosts_mode = mode
-        
-        for ghost in self.ghosts:
-            if ghost.mode != "eaten":
-                ghost.mode = mode
-                ghost.update_path(self.player.cell, self.player.move_direction)
-            # start a counter
-            self.start_time = time.perf_counter()
-        
-    def check_ghosts_timer(self):
-        if self.ghosts_mode == "frightened":
-            current = time.perf_counter()
-
-            if current - self.start_time >= 8:
-                self.change_ghosts_state("chase")
-
-
-    def check_ghosts_colision(self):
-        # player positions: p_x1, p_x2, p_y1, p_y2
-        x, y = self.player.player_pos()
-
-        p_x = x + 0.5
-        p_y = y + 0.5
-
-        for ghost in self.ghosts:
-            x, y = ghost.ghost_pos()
-
-            g_x = x + 0.5
-            g_y = y + 0.5
-
-            if math.dist((p_x, p_y), (g_x, g_y)) <= 0.5:
-                
-                if ghost.mode == "chase":
-                    self.player.lose_life()
-                    self.player.touchable = False
-                    self.player.respawn_timer = time.perf_counter()
-                    return
-                elif ghost.mode == "frightened":
-                    ghost.mode = "eaten"
-                    ghost.update_path(self.player.cell, self.player.move_direction)
-                    Player.score += 20
-                    return
-
-        # loop on ghosts
-        # ghost positions: g_x1, g_x2, g_y1, g_y2
-        # check against player postions (if (p_x1 < g_x1 < px2 or p_x1 < g_x2 < px2) and (p_y1 < g_y1 < py2 or p_y1 < g_y2 < py2))
-            # ghost_mode = "chase": lose life + respawn player (after 2 seconds)
-            # ghost_mode = "friethned": change ghost_mode = "eaten" + its path + respawn (after 2 seconds)
+                self.change_ghosts_mode("frightened")
 
     @staticmethod
     def set_pacgums(grid: list[list[int]]) -> tuple[list[tuple], dict[tuple, bool]]:

@@ -30,7 +30,7 @@ class Game():
         self.config = get_config(sys.argv[1])
         self.engine = Engine(self.config, self.screen)
         self.alphanum = Drawer.alphanum
-        self.level_yielder = iter(self.config["levels"])
+        self.levels = iter([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
 
     @staticmethod
     def is_clicked(mx, my, bx, by, bw, bh):
@@ -38,10 +38,10 @@ class Game():
 
     def reset_game(self, state):
         self.state = state
-        self.score = Player.score
+        self.score = Player.score  # what this line do
         Player.score = 0
         Player.lives = 3
-        self.level_yielder = iter(self.config["levels"])
+        self.levels = iter([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
     
     def draw_state(self):
         engine = self.engine
@@ -51,26 +51,19 @@ class Game():
             self.screen.blit(engine.drawer.menu)
 
         elif self.state == "GAME":
-            engine.move_elements()
 
             try:
-                engine.check_colisions()
-                engine.check_level_state()
-
+                engine.run_game()
             except SystemExit:
-
-                try:    
-                    level_num = next(self.level_yielder)
+                try:
+                    level_num = next(self.levels)
                 except StopIteration:
                     self.reset_game("WIN")  # you should show vectory message here   # should be careful with this one because it have to be 10 unique levels
                     return
                 
                 engine.lunch_new_level(level_num)
-
             except ValueError:  # when you lose a level
                 self.reset_game("LOSE")
-
-            engine.draw_elements()
 
         elif self.state == "SCORES":
             self.screen.blit(engine.drawer.hscores)
@@ -97,7 +90,7 @@ class Game():
             
             if self.is_clicked(mx, my, 540, 700, 530, 122):# start game
                 self.state = "GAME"
-                level_num = next(self.level_yielder)
+                level_num = next(self.levels)
 
                 self.engine.lunch_new_level(level_num)
 
@@ -133,6 +126,7 @@ class Game():
 
             elif self.is_clicked(mx, my, 508, 985, 637, 161):
                 self.reset_game("MENU")
+
         elif self.state in ("WIN", "LOSE"):
             if self.is_clicked(mx, my, 446, 1004, 314, 114) and len(self.name) >= 3:
                 self.state = "MENU"

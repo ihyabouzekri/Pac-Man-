@@ -1,5 +1,5 @@
 from mazegenerator import MazeGenerator
-import sys, time, pygame
+import sys, time, pygame, math
 from src.player import Player
 from src.levels import Level
 from src.drawer import Drawer
@@ -22,29 +22,15 @@ class Engine:
         self.player = self.level.player
         self.ghosts = self.level.ghosts
 
-    
-    def _level_info(self) -> dict:
-        return {
-            "level": str(self.level.level_number),
-            "lives": Player.lives,
-            "time": self.level.level_time - self.level.passed_time,
-            "score": Player.score,
-            "mode": self.level.play_mode,
-            "grid": self.level.grid
-        }
+    def run_game(self):
+        self.move_elements()
+        self.check_colisions()
+        self.check_level_state()
+        self.draw_elements()
 
-    def draw_elements(self):
-        self.screen.blit(self.drawer.black_bg)
-        self.drawer.draw_maze(self.screen, self.config["cell_size"], self._level_info())
-        self.drawer.draw_gums(self.screen, self.level.pacgums, self.level.super_pacgums, self.config["cell_size"])
-        self.player.draw_player(self.screen, self.config["cell_size"])
-
-        # draw ghosts
-        for ghost in self.ghosts:
-            ghost.draw(self.screen, self.config["cell_size"])
-
-    def change_player_direction(self, event):
-        self.player.change_direction(event)
+    def move_elements(self):
+        self.player.move()
+        self._move_ghosts()
 
     def _move_ghosts(self):
         for ghost in self.ghosts:
@@ -60,29 +46,39 @@ class Engine:
 
         # colision with ghosts (only if the mode is not cheat)
         if self.level.play_mode == "normal" and self.player.touchable:
-            self.level.check_ghosts_colision()
+            self._check_ghosts_colision()
 
         if not self.player.touchable:  # player become untouchable when its eaten by ghost for 3 seconds, this condition is true as long as check_player_timer didnt change the state 
             self.player.check_player_timer()
 
-    def move_elements(self):
-        self.player.move()
-        self._move_ghosts()
-        # colision with pacgums and super pacgums
-    
-    def check_level_state(self):
-        level = self.level
+    # colision methods
+    def _check_ghosts_colision(self):
+        # player positions: p_x1, p_x2, p_y1, p_y2
+        x, y = self.player.player_pos()
 
-        if level.total_gums == level.eaten_gums:
-            print("you finished this level")
-            sys.exit()
+        p_x = x + 0.5
+        p_y = y + 0.5
 
-        now = time.perf_counter()
-        level.passed_time = now - level.level_start_time - level.time_paused
+        for ghost in self.ghosts:
+            x, y = ghost.ghost_pos()
 
-        if level.level_time - level.passed_time <= 0:
-            raise ValueError("GAME OVER")
-    
+            g_x = x + 0.5
+            g_y = y + 0.5
+
+            if math.dist((p_x, p_y), (g_x, g_y)) <= 0.5:
+                
+                if ghost.mode == "chase":
+                    self.player.lose_life()
+                    self.player.touchable = False
+                    self.player.respawn_timer = time.perf_counter()
+                    return
+                elif ghost.mode == "frightened":
+                    ghost.mode = "eaten"
+                    ghost.update_path(self.player.cell, self.player.move_direction)
+                    Player.score += 20
+                    return
+
+    # pause time methods
     def save_pause_time(self):
         self.level.pause_start_time = time.perf_counter()
     
@@ -90,10 +86,40 @@ class Engine:
         paused_time = time.perf_counter() - self.level.pause_start_time
         self.level.time_paused += paused_time
 
-    def pause_time(self):
-        # level_timer
-        self.level_time = 110
-        self.level_start_time = time.perf_counter()
-        self.passed_time = 0
+    # check level if finished or if the time is over
+    def check_level_state(self):
+            level = self.level
+    
+            if level.total_gums == level.eaten_gums:
+                print("you finished this level")
+                sys.exit()
+    
+            now = time.perf_counter()
+            level.passed_time = now - level.level_start_time - level.time_paused
+    
+            if level.level_time - level.passed_time <= 0:
+                raise ValueError("GAME OVER")
 
-        
+    # level info
+    def _level_info(self) -> dict:
+        return {
+            "level": str(self.level.level_number),
+            "lives": Player.lives,
+            "time": self.level.level_time - self.level.passed_time,
+            "score": Player.score,
+            "mode": self.level.play_mode,
+            "grid": self.level.grid
+        }
+
+    def change_player_direction(self, event):
+            self.player.change_direction(event)
+
+    def draw_elements(self):
+        self.screen.blit(self.drawer.black_bg)
+        self.drawer.draw_maze(self.screen, self.config["cell_size"], self._level_info())
+        self.drawer.draw_gums(self.screen, self.level.pacgums, self.level.super_pacgums, self.config["cell_size"])
+        self.player.draw_player(self.screen, self.config["cell_size"])
+
+        # draw ghosts
+        for ghost in self.ghosts:
+            ghost.draw(self.screen, self.config["cell_size"])
