@@ -23,12 +23,13 @@ class Engine:
         self.ghosts = self.level.ghosts
 
     def run_game(self):
-        self.move_elements()
-        self.check_colisions()
-        self.check_level_state()
-        self.draw_elements()
+        self._move_elements()
+        self._check_colisions()
+        self._check_timers()
+        self._check_level_state()  # valueError or exit
+        self._draw_elements()
 
-    def move_elements(self):
+    def _move_elements(self):
         self.player.move()
         self._move_ghosts()
 
@@ -39,18 +40,22 @@ class Engine:
                     self.player.cell, self.player.move_direction)
             ghost.move()
 
-    def check_colisions(self):
+    def _check_colisions(self):
         self.level.check_gums()
         self.level.check_supergums()  # incease gums eated +1 if normal gum, change ghost ghosts.mode + ghost.update_path()
-        self.level.check_ghosts_timer()
 
         # colision with ghosts (only if the mode is not cheat)
-        if self.level.play_mode == "normal" and self.player.touchable:
+        if self.level.play_mode == "normal" and self.player.touchable:  # for cheat mode 
             self._check_ghosts_colision()
 
+    # player timer + ghosts timer
+    def _check_timers(self):
+        if self.level.ghosts_mode == "frightened":
+            self.level.check_ghosts_timer()
+        
         if not self.player.touchable:  # player become untouchable when its eaten by ghost for 3 seconds, this condition is true as long as check_player_timer didnt change the state 
             self.player.check_player_timer()
-
+        
     # colision methods
     def _check_ghosts_colision(self):
         # player positions: p_x1, p_x2, p_y1, p_y2
@@ -87,7 +92,7 @@ class Engine:
         self.level.time_paused += paused_time
 
     # check level if finished or if the time is over
-    def check_level_state(self):
+    def _check_level_state(self):
             level = self.level
     
             if level.total_gums == level.eaten_gums:
@@ -114,7 +119,7 @@ class Engine:
     def change_player_direction(self, event):
             self.player.change_direction(event)
 
-    def draw_elements(self):
+    def _draw_elements(self):
         self.screen.blit(self.drawer.black_bg)
         self.drawer.draw_maze(self.screen, self.config["cell_size"], self._level_info())
         self.drawer.draw_gums(self.screen, self.level.pacgums, self.level.super_pacgums, self.config["cell_size"])

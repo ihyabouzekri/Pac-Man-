@@ -15,7 +15,7 @@ class Ghost:
         self.image = pygame.image.load(image)
 
         # added this to make the move smooth
-        self.vitess = vitess / 60 / cell_size
+        self.vitess = vitess / 60
         self.progress = 0
         self.old_cell = Vector2(spawn)
 
@@ -36,12 +36,6 @@ class Ghost:
 
     def get_target_cell(self, pacman_pos, pacman_dir):
         raise NotImplementedError("Subclasses must implement get_target_cell")
-    
-    def ghost_pos(self) -> Vector2:
-        current_cell = Vector2(self.x, self.y)
-        direction = current_cell - self.old_cell  
-
-        return self.old_cell + self.progress * direction
 
     def _not_frightened(self):
         now = time.perf_counter()
@@ -83,7 +77,7 @@ class Ghost:
     def move(self):
         if self.path:  # Check if there are still positions left in the path
             if self.progress >= 1:
-                self.progress -= 1
+                self.progress = 0
                 self.old_cell = Vector2(self.x, self.y)
                 next_cell = self.path.pop(0)
                 self.x, self.y = next_cell
@@ -92,6 +86,12 @@ class Ghost:
         else:
             if self.progress <= 1:
                 self.progress += self.vitess
+
+    def ghost_pos(self) -> Vector2:
+        next_cell = Vector2(self.x, self.y)
+        direction = next_cell - self.old_cell
+
+        return self.old_cell + self.progress * direction
 
     def draw(self, screen, cell_size):
         pos = self.ghost_pos()

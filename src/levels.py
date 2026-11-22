@@ -11,16 +11,16 @@ class Level:
         # config
         self.config = config
 
-        self.speed = 0.5 + (level_num * 0.25)
+        self.speed = 0.5 + (level_num * 0.25)  # cells per 60 frames
         self.level_number = level_num
 
         # speeds
         self.player_speed = 4 * config["cell_size"]
         self.ghosts_speed = {
-                "red": 1 * self.speed * config["cell_size"],
-                "orange": 1 * self.speed * config["cell_size"],
-                "blue": 1 * self.speed * config["cell_size"],
-                "pink": 1 * self.speed * config["cell_size"]
+                "red": 1 *self.speed,
+                "orange": 1 * self.speed,
+                "blue": 1 * self.speed,
+                "pink": 1 * self.speed
                 }
 
         # grid
@@ -40,7 +40,7 @@ class Level:
         self.ghosts_mode = "chase"
 
         # level_timer
-        self.level_time = 110
+        self.level_time = 150
         self.level_start_time = time.perf_counter()
         self.passed_time = 0
 
@@ -81,6 +81,7 @@ class Level:
             self.eaten_gums += 1
             Player.score += 1
 
+    # ghost mode change methods
     def change_ghosts_mode(self, mode):
         self.ghosts_mode = mode
         
@@ -89,17 +90,11 @@ class Level:
                 ghost.mode = mode
                 ghost.update_path(self.player.cell, self.player.move_direction)
 
-        # start a counter
-        self.frightened_timer = time.perf_counter()
-        for ghost in self.ghosts:
-            ghost.frightened_timer = self.frightened_timer
-
     def check_ghosts_timer(self):
-        if self.ghosts_mode == "frightened":
-            current = time.perf_counter()
+        current = time.perf_counter()
 
-            if current - self.frightened_timer >= 8:
-                self.change_ghosts_mode("chase")
+        if current - self.frightened_timer >= 8:
+            self.change_ghosts_mode("chase")
 
     def check_supergums(self):
         player = (int(self.player.cell.x), int(self.player.cell.y))
@@ -112,6 +107,11 @@ class Level:
 
                 # update ghost state and path (superpac gum was eaten by the player)
                 self.change_ghosts_mode("frightened")
+                
+                # start a timer for frightened mode, so we can change the ghosts mode back to chase after 8 seconds
+                self.frightened_timer = time.perf_counter()
+                for ghost in self.ghosts:
+                    ghost.frightened_timer = self.frightened_timer
 
     @staticmethod
     def set_pacgums(grid: list[list[int]]) -> tuple[list[tuple], dict[tuple, bool]]:

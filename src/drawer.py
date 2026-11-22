@@ -1,7 +1,6 @@
 from src.validation import Highscores
-from pydantic import ValidationError
-import json
 import pygame
+
 
 # wall bit flags
 N, E, S, W = 1, 2, 4, 8
@@ -13,7 +12,6 @@ class Drawer:
         with open("pacman_scores.json", "r") as f:
             highscores = Highscores.validate_json(f.read())[:10]
     except Exception:
-        print("hhhhhh")
         highscores = []
 
     alphanum = {
@@ -163,7 +161,7 @@ class Drawer:
                 if (cell & W) and x != 0 and grid[y][x - 1] != 15:
                     screen.blit(self.vertical, (px, py))
                 
-                # this draws borders
+                # draws borders
                 if x == len(row) - 1:
                     screen.blit(self.vertical, (px + cell_size, py))
                 if y == len(grid) - 1:
@@ -173,7 +171,7 @@ class Drawer:
                 if x == 0:
                     screen.blit(self.vertical, (px, py))
 
-        # corners, drawn last so they cover the ends of the walls
+        # corners
         screen.blit(self.full, (len(grid[0]) * cell_size + 247, 196))
         screen.blit(self.full, (173, 196))
         screen.blit(self.full, (173, len(grid) * cell_size + 272))
@@ -234,4 +232,3 @@ class Drawer:
             Drawer.put_str(game, str(n), name, str(score), y)
             n += 1
             y += 80
-
