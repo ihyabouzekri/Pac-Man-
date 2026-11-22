@@ -93,17 +93,17 @@ class Engine:
 
     # check level if finished or if the time is over
     def _check_level_state(self):
-            level = self.level
-    
-            if level.total_gums == level.eaten_gums:
-                print("you finished this level")
-                sys.exit()
-    
-            now = time.perf_counter()
-            level.passed_time = now - level.level_start_time - level.time_paused
-    
-            if level.level_time - level.passed_time <= 0:
-                raise ValueError("GAME OVER")
+        level = self.level
+
+        if level.total_gums == level.eaten_gums:
+            print("you finished this level")
+            sys.exit()
+
+        now = time.perf_counter()
+        level.passed_time = now - level.level_start_time - level.time_paused
+
+        if level.level_time - level.passed_time <= 0:
+            raise ValueError("GAME OVER")
 
     # level info
     def _level_info(self) -> dict:
