@@ -1,5 +1,8 @@
 import json
-import pygame, sys, commentjson, pathlib
+import pygame
+import sys
+import commentjson
+import pathlib
 from src.validation import ConfigValidator
 from src.engine import Engine
 from src.drawer import Drawer
@@ -19,7 +22,7 @@ def get_config(config: str) -> dict:
         with open(config, "r") as f:
             content = commentjson.load(f)
         ConfigValidator(**content)
-        return content
+        return dict(content)
 
     except OSError:
         print(f"Config file not found: {config}, using default config")
@@ -28,14 +31,14 @@ def get_config(config: str) -> dict:
     except ValidationError as e:
         for error in e.errors():
             print(f"Config validation error: {error['loc']} - {error['msg']}")
-        print(f"Switch to using default config")
+        print("Switch to using default config")
         return {
             "difficulty": "normal",
             "seed": 42
         }
 
-    except Exception as e:
-        print(f"Error reading config file, using default config")
+    except Exception:
+        print("Error reading config file, using default config")
         return {
             "difficulty": "normal",
             "seed": 42
@@ -44,33 +47,34 @@ def get_config(config: str) -> dict:
 
 class Game():
 
-    def __init__(self, width=1600, height=1800):
+    def __init__(self, width: int = 1600, height: int = 1800) -> None:
 
         self.config = get_config(sys.argv[1])
         pygame.init()
         pygame.display.set_caption("Our PacMan :D")
-        self.screen = pygame.display.set_mode((width, height))
+        self.screen: pygame.Surface = pygame.display.set_mode((width, height))
         self.clock = pygame.time.Clock()
         self.state = "MENU"
         self.name = ""
         self.score = 0
-        self.scores = []
+        self.scores: list[int] = []
         self.engine = Engine(self.config, self.screen)
         self.alphanum = Drawer.alphanum
         self.levels = iter([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
 
     @staticmethod
-    def is_clicked(mx, my, bx, by, bw, bh):
+    def is_clicked(mx: int, my: int, bx: int, by: int, bw: int, bh: int
+                   ) -> bool:
         return bx <= mx <= bx + bw and by <= my <= by + bh
 
-    def reset_game(self, state):
+    def reset_game(self, state: str) -> None:
         self.state = state
         self.score = Player.score  # what this line do
         Player.score = 0
         Player.lives = 3
         self.levels = iter([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
-    
-    def draw_state(self):
+
+    def draw_state(self) -> None:
         engine = self.engine
         self.screen.blit(engine.drawer.black_bg)
 
@@ -85,11 +89,11 @@ class Game():
                 try:
                     level_num = next(self.levels)
                 except StopIteration:
-                    self.reset_game("WIN")  # you should show vectory message here   # should be careful with this one because it have to be 10 unique levels
+                    self.reset_game("WIN")
                     return
-                
+
                 engine.lunch_new_level(level_num)
-            except ValueError:  # when you lose a level
+            except ValueError:
                 self.reset_game("LOSE")
 
         elif self.state == "SCORES":
@@ -104,18 +108,18 @@ class Game():
 
         elif self.state == "WIN":
             self.screen.blit(engine.drawer.win)
-            engine.drawer.put_name(self, 186, 768)
+            engine.drawer.put_name(self, 186, 768, str(self.score))
 
         elif self.state == "LOSE":
             self.screen.blit(engine.drawer.lose)
-            engine.drawer.put_name(self, 186, 768)
+            engine.drawer.put_name(self, 186, 768, str(self.score))
 
-    def check_click(self, pos):
-        mx, my = pos  # is this a tuple or Vector2 object
+    def check_click(self, pos: tuple) -> None:
+        mx, my = pos
 
         if self.state == "MENU":
-            
-            if self.is_clicked(mx, my, 540, 700, 530, 122):# start game
+
+            if self.is_clicked(mx, my, 540, 700, 530, 122):
                 self.state = "GAME"
                 level_num = next(self.levels)
 
@@ -123,13 +127,13 @@ class Game():
 
             elif self.is_clicked(mx, my, 440, 840, 735, 122):
                 self.state = "SCORES"
-            
+
             elif self.is_clicked(mx, my, 510, 990, 605, 122):
                 self.state = "INSTR"
-            
+
             elif self.is_clicked(mx, my, 672, 1133, 278, 122):
                 with open("pacman_scores.json", "w") as f:
-                    json.dump(self.engine.drawer.highscores[:10],f)
+                    json.dump(self.engine.drawer.highscores[:10], f)
                 pygame.quit()
                 sys.exit()
 
@@ -155,7 +159,8 @@ class Game():
                 self.reset_game("MENU")
 
         elif self.state in ("WIN", "LOSE"):
-            if self.is_clicked(mx, my, 446, 1004, 314, 114) and len(self.name) >= 3:
+            if self.is_clicked(mx, my, 446, 1004,
+                               314, 114) and len(self.name) >= 3:
                 self.state = "MENU"
                 self.engine.drawer.highscores.append((self.name, self.score))
                 self.name = ""

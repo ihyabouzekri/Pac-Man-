@@ -8,7 +8,7 @@
 
 pygame	                MiniLibX equivalent
 
-pygame.image.load()	    mlx_xpm_file_to_image() (XPM only, no PNG/JPG in standard MiniLibX)
+pygame.image.load()	    mlx_xpm_file_to_image() (XPM only, no PNG/JPG in standard MiniLibX, Codom mlx )
 surface.blit()	        mlx_put_image_to_window() for image to window. For image to image, write your own pixel-copy function.
 
 win/lose images dimentions :

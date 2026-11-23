@@ -1,10 +1,13 @@
 from collections import deque
 
+Grid = list[list[int]]
+Cell = tuple[int, int]
 
-def create_graph(grid):
+
+def create_graph(grid: Grid) -> dict[Cell, list[Cell]]:
     h = len(grid)
     w = len(grid[0])
-    graph = {}
+    graph: dict[Cell, list[Cell]] = {}
     for y in range(h):
         for x in range(w):
             neighbors = []
@@ -20,28 +23,25 @@ def create_graph(grid):
     return graph
 
 
-def pathfinding(grid, start, end, num_paths=3):
+def pathfinding(grid: Grid, start: Cell, end: Cell,
+                ) -> list[Cell]:
     graph = create_graph(grid)
-    queue = deque([start])
-    parents = {start: None}
-    paths = set()
+    queue: deque[Cell] = deque([start])
+    parents: dict[Cell, Cell | None] = {start: None}
 
-    while queue and len(paths) < num_paths:
+    while queue:
         node = queue.popleft()
         if node == end:
-            path = []
-            while node is not None:
-                path.append(node)
-                node = parents[node]
-            paths.add(tuple(path[::-1][1:]))
+            path: list[Cell] = []
+            current: Cell | None = node
+            while current is not None:
+                path.append(current)
+                current = parents[current]
+            return path[::-1][1:]
 
         for neighbor in graph.get(node, []):
             if neighbor not in parents:
                 parents[neighbor] = node
                 queue.append(neighbor)
-    if not paths:
-        return []
-    paths = list(paths)[0]
-    path = list(paths)
-    return path
-    
+
+    return []

@@ -6,6 +6,7 @@ Score = Annotated[int, Field(ge=0)]
 
 Highscores = TypeAdapter(list[tuple[Name, Score]])
 
+
 class ConfigValidator(BaseModel):
     difficulty: Literal["normal", "cheat"]
     seed: int

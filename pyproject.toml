@@ -9,5 +9,11 @@ dependencies = [
     "mypy>=2.4.0",
     "pydantic>=2.14.1",
     "pygame-ce>=2.5.8",
-    "rich>=15.0.0",
 ]
+
+[tool.mypy]
+exclude = ["^\\.venv/", "^mazegenerator/"]
+
+[[tool.mypy.overrides]]
+module = "mazegenerator.*"
+ignore_errors = true

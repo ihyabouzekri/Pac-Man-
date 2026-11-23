@@ -1,6 +1,10 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
 from src.validation import Highscores
 import pygame
 
+if TYPE_CHECKING:
+    from src.game import Game
 
 # wall bit flags
 N, E, S, W = 1, 2, 4, 8
@@ -53,12 +57,12 @@ class Drawer:
         "m": pygame.image.load("graphics/alphanumerique/M.png")
     }
 
-    def load_images(self):
+    def load_images(self) -> None:
         self._load_wall_images()
         self._load_gums_images()
         self._load_maze_assets()
-    
-    def _load_maze_assets(self):
+
+    def _load_maze_assets(self) -> None:
         # levels
         self.level_image = {
             "1": pygame.image.load("graphics/levels/level_1.png"),
@@ -75,78 +79,92 @@ class Drawer:
 
         # menu, pause ...
         self.menu = pygame.image.load("graphics/other_assets/game_menu.png")
-        self.instr = pygame.image.load("graphics/other_assets/instructions.png")
+        self.instr = pygame.image.load(
+            "graphics/other_assets/instructions.png")
         self.pause = pygame.image.load("graphics/other_assets/pause.png")
-        self.hscores = pygame.image.load("graphics/other_assets/high_scores.png")
+        self.hscores = pygame.image.load(
+            "graphics/other_assets/high_scores.png")
         self.black_bg = pygame.image.load("graphics/other_assets/black_bg.jpg")
         self.win = pygame.image.load("graphics/other_assets/you_win.png")
         self.lose = pygame.image.load("graphics/other_assets/you_lose.png")
 
         # other assets
-        self.info_bar_image = pygame.image.load("graphics/other_assets/info_bar.png")
-        self.pause_icon = pygame.image.load("graphics/other_assets/pause_icon.png")
+        self.info_bar_image = pygame.image.load(
+            "graphics/other_assets/info_bar.png")
+        self.pause_icon = pygame.image.load(
+            "graphics/other_assets/pause_icon.png")
         self.heart_image = pygame.image.load("graphics/other_assets/heart.png")
         self.level_mode_image = {
-            "normal": pygame.image.load("graphics/other_assets/mode_normal.png"),
+            "normal": pygame.image.load(
+                "graphics/other_assets/mode_normal.png"),
             "cheat": pygame.image.load("graphics/other_assets/mode_cheat.png")
         }
-    
-    def _load_wall_images(self):
+
+    def _load_wall_images(self) -> None:
         self.horizontal = pygame.image.load(
             "graphics/walls/horizontal.png").convert_alpha()
         self.vertical = pygame.image.load(
             "graphics/walls/vertical.png").convert_alpha()
         self.full = pygame.image.load(
             "graphics/walls/full.png").convert_alpha()
-    
-    def _load_gums_images(self):
+
+    def _load_gums_images(self) -> None:
         self.gum = pygame.image.load("graphics/gums/pacgum.png")
         self.super_gum = pygame.image.load("graphics/gums/super_pacgum.png")
-    
-    def draw_gums(self, screen, gums, super_gums, cell_size: int):
+
+    def draw_gums(self, screen: pygame.Surface,
+                  gums: dict, super_gums: list,
+                  cell_size: int) -> None:
         for coord in gums:
             if gums[coord]:
                 x, y = coord
-                screen.blit(self.gum, (x * cell_size + 238, y * cell_size + 261))
-        
+                screen.blit(self.gum, (x * cell_size + 238,
+                                       y * cell_size + 261))
+
         for gum in super_gums:
             x, y = gum
-            screen.blit(self.super_gum, (x * cell_size + 238, y * cell_size + 261))
+            screen.blit(self.super_gum, (x * cell_size + 238,
+                                         y * cell_size + 261))
 
-    def _draw_hearts(self, screen, lives: int):
-        heart_off_set = 0
+    def _draw_hearts(self, screen: pygame.Surface, lives: int) -> None:
+        heart_off_set: float = 0
         for i in range(lives):
             screen.blit(self.heart_image, (292 + heart_off_set, 1556))
             heart_off_set += 57.5  # 57.5 lenght of heart icon
-    
-    def _draw_numbers(self, screen, number: int, pos: tuple[float, float]):
+
+    def _draw_numbers(self, screen: pygame.Surface, number: int,
+                      pos: tuple[float, float]) -> None:
         score_str = str(number)
         x, y = pos
 
-        def _lenght(char):
-            return 44 if char != "1" else 30.5
-        
+        def _lenght(char: str) -> float:
+            return 44.0 if char != "1" else 30.5
+
         t_len = sum(_lenght(c) for c in score_str) / 2
-        
-        number_off_set = 0  # 20.5 and 41 in case of other numbers
+
+        number_off_set: float = 0  # 20.5 and 41 in case of other numbers
         for num in score_str:
             screen.blit(Drawer.alphanum[num], (x + number_off_set - t_len, y))
-            number_off_set = number_off_set + 44 if num != "1" else number_off_set + 30.5
+            if num != "1":
+                number_off_set += 44
+            else:
+                number_off_set += 30.5
 
-    def _draw_level_assets(self, screen, level):
+    def _draw_level_assets(self, screen: pygame.Surface, level: dict) -> None:
         # level Image + info bar + level mode
         screen.blit(self.pause_icon, (-20, -40))
         screen.blit(self.level_image[level["level"]], (543, 42))
         screen.blit(self.info_bar_image, (241, 1481))
         screen.blit(self.level_mode_image[level["mode"]], (1137.5, 1576))
-        
+
         self._draw_hearts(screen, level["lives"])
 
         # score
         self._draw_numbers(screen, level["score"], (924, 1566))
         self._draw_numbers(screen, int(level["time"]), (650, 1566))
 
-    def _draw_maze_walls(self, screen, cell_size, grid):
+    def _draw_maze_walls(self, screen: pygame.Surface, cell_size: int,
+                         grid: list) -> None:
 
         for y, row in enumerate(grid):
             for x, cell in enumerate(row):
@@ -160,7 +178,7 @@ class Drawer:
                     screen.blit(self.horizontal, (px, py))
                 if (cell & W) and x != 0 and grid[y][x - 1] != 15:
                     screen.blit(self.vertical, (px, py))
-                
+
                 # draws borders
                 if x == len(row) - 1:
                     screen.blit(self.vertical, (px + cell_size, py))
@@ -179,23 +197,24 @@ class Drawer:
             len(grid[0]) * cell_size + 247,
             len(grid) * cell_size + 270))
 
-    def draw_maze(self, screen, cell_size: int, level: dict):
+    def draw_maze(self, screen: pygame.Surface,
+                  cell_size: int, level: dict) -> None:
 
         self._draw_level_assets(screen, level)
         self._draw_maze_walls(screen, cell_size, level["grid"])
 
-
     @staticmethod
-    def put_str(game, n, name, score, y):
+    def put_str(game: Game, n: str, name: str, score: str, y: int) -> None:
         map = game.alphanum
+        screen: pygame.Surface = game.screen
         x = 350
         for c in n:
-            game.screen.blit(map.get(c), (x, y))
+            screen.blit(map[c], (x, y))
             x += 30
         x = 460
         for c in name:
             if c.isalpha():
-                game.screen.blit(map.get(c.lower()), (x, y))
+                screen.blit(map[c.lower()], (x, y))
                 if c in ('m', 'M', 'w', 'W'):
                     x += 55
                 elif c in ('i', 'I'):
@@ -204,31 +223,41 @@ class Drawer:
                     x += 45
         x = 1050
         for c in score:
-            game.screen.blit(map.get(c), (x, y))
+            screen.blit(map[c], (x, y))
             if c == '1':
                 x += 30
             else:
                 x += 45
 
     @staticmethod
-    def put_name(game, x, y):
+    def put_name(game: Game, x: int, y: int, score: str) -> None:
         map = game.alphanum
+        screen: pygame.Surface = game.screen
         for c in game.name:
-            if c.isalpha():
-                game.screen.blit(map.get(c.lower()), (x, y))
+            if c.isalpha() or c == " ":
+                screen.blit(map[c], (x, y))
                 if c in ('m', 'M', 'w', 'W'):
                     x += 55
                 elif c in ('i', 'I'):
                     x += 37
                 else:
                     x += 45
+        x, y = 463, 509
+        for c in score:
+            screen.blit(map[c], (x, y))
+            if c == '1':
+                x += 30
+            else:
+                x += 45
+        x += 55
 
     @staticmethod
-    def print_scores(game):
+    def print_scores(game: Game) -> None:
         y = 500
         n = 1
-        scores = sorted(Drawer.highscores[:10], key= lambda x:x[1], reverse=True)
-        for name , score in scores:
+        scores = sorted(Drawer.highscores[:10],
+                        key=lambda x: x[1], reverse=True)
+        for name, score in scores:
             Drawer.put_str(game, str(n), name, str(score), y)
             n += 1
             y += 80

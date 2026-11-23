@@ -5,17 +5,17 @@ except ImportError:
     exit(1)
 
 import json
-from src.game import Game
+from .game import Game
 
 
-def main():
+def main() -> None:
     game = Game()
 
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 with open("pacman_scores.json", "w") as f:
-                    json.dump(game.engine.drawer.highscores[:10],f)
+                    json.dump(game.engine.drawer.highscores[:10], f)
                 return
 
             # check mouse click
@@ -34,7 +34,7 @@ def main():
                         game.name += event.unicode
 
         game.draw_state()
-        
+
         pygame.display.update()
         game.clock.tick(60)
 
