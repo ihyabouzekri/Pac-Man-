@@ -1,6 +1,5 @@
-import random, pygame, time, sys, math
-from mazegenerator.mazegenerator import MazeGenerator
-from .player import Player
+import random, time, pygame
+from src.player import Player
 from src.ghosts import *
 
 
@@ -50,8 +49,14 @@ class Level:
 
     def _create_maze(self):
         seed = 0 if self.level_number > 1 else self.config.get("seed", 42)
-        maze_obj = MazeGenerator(seed = seed, 
+        try:
+            from mazegenerator.mazegenerator import MazeGenerator
+            maze_obj = MazeGenerator(seed = seed, 
                     size=(self.config["width"], self.config["height"]), perfect=False)
+        except Exception as e:
+            print("Error generating maze:", e)
+            pygame.quit()
+            exit(1)
 
         return maze_obj.maze
 

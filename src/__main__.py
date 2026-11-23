@@ -1,4 +1,10 @@
-import json, sys, pygame
+try:
+    import pygame
+except ImportError:
+    print("pygame is not installed. Please install it to run the game.")
+    exit(1)
+
+import json
 from src.game import Game
 
 
@@ -36,6 +42,7 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-        pygame.quit()
     except (KeyboardInterrupt, OSError) as e:
         print("An error occurred:", e)
+
+    pygame.quit()

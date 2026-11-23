@@ -1,5 +1,4 @@
-from mazegenerator import MazeGenerator
-import sys, time, pygame, math
+import sys, time, math
 from src.player import Player
 from src.levels import Level
 from src.drawer import Drawer

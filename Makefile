@@ -1,5 +1,5 @@
 run:
-	uv run python3 -m src config.json
+	uv run python3 src/pac-man.py config.json
 
 clean:
 	rm -rf src/__pycache__

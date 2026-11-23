@@ -19,6 +19,7 @@ def get_config(config: str) -> dict:
 class Game():
 
     def __init__(self, width=1600, height=1800):
+        self.config = get_config(sys.argv[1])
         pygame.init()
         pygame.display.set_caption("Our PacMan :D")
         self.screen = pygame.display.set_mode((width, height))
@@ -27,7 +28,6 @@ class Game():
         self.name = ""
         self.score = 0
         self.scores = []
-        self.config = get_config(sys.argv[1])
         self.engine = Engine(self.config, self.screen)
         self.alphanum = Drawer.alphanum
         self.levels = iter([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
