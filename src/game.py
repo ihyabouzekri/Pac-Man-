@@ -44,7 +44,7 @@ def get_config(config: str) -> dict:
 
 class Game():
 
-    def __init__(self, width=1600, height=1800):
+    def __init__(self, width=1600, height=1700):
 
         self.config = get_config(sys.argv[1])
         pygame.init()
@@ -57,7 +57,7 @@ class Game():
         self.scores = []
         self.engine = Engine(self.config, self.screen)
         self.alphanum = Drawer.alphanum
-        self.levels = iter([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        self.levels = iter([1])
 
     @staticmethod
     def is_clicked(mx, my, bx, by, bw, bh):
@@ -68,7 +68,7 @@ class Game():
         self.score = Player.score  # what this line do
         Player.score = 0
         Player.lives = 3
-        self.levels = iter([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        self.levels = iter([1])
     
     def draw_state(self):
         engine = self.engine
