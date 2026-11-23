@@ -1,5 +1,5 @@
 {
     "difficulty": "normal",
-    "seed": 13
+    "seed": 42,
+    "TIME": 60
 }
-// time

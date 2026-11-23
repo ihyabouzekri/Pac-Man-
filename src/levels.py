@@ -39,7 +39,7 @@ class Level:
         self.ghosts_mode = "chase"
 
         # level_timer
-        self.level_time = 150
+        self.level_time = 110
         self.level_start_time = time.perf_counter()
         self.passed_time = 0
 
@@ -53,6 +53,7 @@ class Level:
             from mazegenerator.mazegenerator import MazeGenerator
             maze_obj = MazeGenerator(seed = seed, 
                     size=(self.config["width"], self.config["height"]), perfect=False)
+
         except Exception as e:
             print("Error generating maze:", e)
             pygame.quit()

@@ -42,7 +42,8 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (KeyboardInterrupt, OSError) as e:
+    except (KeyboardInterrupt, OSError, ValueError) as e:
         print("An error occurred:", e)
+        exit(1)
 
     pygame.quit()

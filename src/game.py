@@ -1,24 +1,51 @@
 import json
-import pygame, sys, commentjson
+import pygame, sys, commentjson, pathlib
 from src.validation import ConfigValidator
 from src.engine import Engine
 from src.drawer import Drawer
 from src.player import Player
+from pydantic import ValidationError
 
 
 def get_config(config: str) -> dict:
+    if len(sys.argv) != 2:
+        raise ValueError("Usage: python3 pac-man.py config.json")
+
+    config_path = pathlib.Path(config)
+    if config_path.suffix != ".json":
+        raise ValueError("Config file must be a JSON file")
+
     try:
         with open(config, "r") as f:
             content = commentjson.load(f)
         ConfigValidator(**content)
-    except Exception:
-        raise ValueError("invalid format on config file:", config)
-    return content
+        return content
+
+    except OSError:
+        print(f"Config file not found: {config}, using default config")
+        exit(1)
+
+    except ValidationError as e:
+        for error in e.errors():
+            print(f"Config validation error: {error['loc']} - {error['msg']}")
+        print(f"Switch to using default config")
+        return {
+            "difficulty": "normal",
+            "seed": 42
+        }
+
+    except Exception as e:
+        print(f"Error reading config file, using default config")
+        return {
+            "difficulty": "normal",
+            "seed": 42
+        }
 
 
 class Game():
 
     def __init__(self, width=1600, height=1800):
+
         self.config = get_config(sys.argv[1])
         pygame.init()
         pygame.display.set_caption("Our PacMan :D")
