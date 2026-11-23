@@ -255,8 +255,8 @@ class Drawer:
     def print_scores(game: Game) -> None:
         y = 500
         n = 1
-        scores = sorted(Drawer.highscores[:10],
-                        key=lambda x: x[1], reverse=True)
+        scores = sorted(Drawer.highscores,
+                        key=lambda x: x[1], reverse=True)[:10]
         for name, score in scores:
             Drawer.put_str(game, str(n), name, str(score), y)
             n += 1

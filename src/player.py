@@ -98,8 +98,8 @@ class Player:
         # reversing mid-way is always allowed: swap origin and target
         if self.progress > 0 and self.next_direction == -self.move_direction:
             self.cell += self.move_direction
-            self.move_direction = self.next_direction
             self.progress = 1 - self.progress
+            self.move_direction = self.next_direction
 
         # at a cell center: the only place where we turn or hit walls
         if self.progress == 0:

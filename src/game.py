@@ -60,7 +60,7 @@ class Game():
         self.scores: list[int] = []
         self.engine = Engine(self.config, self.screen)
         self.alphanum = Drawer.alphanum
-        self.levels = iter([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        self.levels = iter([1])
 
     @staticmethod
     def is_clicked(mx: int, my: int, bx: int, by: int, bw: int, bh: int
