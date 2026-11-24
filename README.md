@@ -77,6 +77,7 @@ The program takes **exactly one argument**: a JSON configuration file. Any other
 | Action                          | Input                                                                    |
 |---------------------------------|--------------------------------------------------------------------------|
 | Move                            | **Arrow keys** (up, down, left, right)                                   |
+| Toggle Cheat mode               | **`C`** key (switches between Normal and Cheat mode, press again to go back) |
 | Pause / Resume                  | **Mouse click** (pause button in game, resume button in the pause menu)  |
 | Menu navigation                 | **Mouse click** on the menu buttons                                      |
 | Name entry (highscore)          | **Keyboard**: letters, digits, `Backspace`. **Mouse click** on the save button to validate. |
@@ -85,7 +86,7 @@ The program takes **exactly one argument**: a JSON configuration file. Any other
 
 ## Configuration
 
-The game is configured through a JSON file passed on the command line. It has **three keys**: `levels`, `difficulty` and `seed`. Everything else (maze size, lives, scoring, time limit, speeds) is fixed inside the game (see [Implementation](#implementation)).
+The game is configured through a JSON file passed on the command line. It has **two keys**: `difficulty` and `seed`. Everything else (maze size, lives, scoring, time limit, speeds) is fixed inside the game (see [Implementation](#implementation)).
 
 ### Format
 
@@ -99,7 +100,6 @@ The game is configured through a JSON file passed on the command line. It has **
 
 | Key          | Type         | Required | Description                                                                                       |
 |--------------|--------------|----------|---------------------------------------------------------------------------------------------------|
-| `levels`     | list of int  | yes      | Level numbers played **in order**. At least one entry, each between `0` and `10`. Use 10 entries (for example `1` to `10`) to get the 10 levels asked by the subject. |
 | `difficulty` | string       | yes      | `"normal"` for a regular game, `"cheat"` to make Pac-Man untouchable.                              |
 | `seed`       | int          | yes      | Seed used to generate the maze of the first level.                                                 |
 
@@ -126,8 +126,6 @@ With the `cheat` difficulty a reviewer can play through every level and test pac
 ```
 # Pac-Man configuration
 {
-    # Level numbers, played in order (0 to 10). Higher = faster ghosts.
-    "levels": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
 
     # "normal" or "cheat"
     "difficulty": "normal",
@@ -278,7 +276,7 @@ With `"difficulty": "cheat"` the ghost collision check that takes a life is skip
 
 | Module          | Responsibility                                                                                                                                                              |
 |-----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `__main__.py`   | Entry point. Creates `Game` and runs the pygame event loop: window close, mouse clicks, arrow keys, name typing. Calls `game.draw_state()` every frame (60 FPS). Saves the highscores when the window is closed. |
+| `__main__.py`   | Entry point. Creates `Game` and runs the pygame event loop: window close, mouse clicks, arrow keys, 'c' key, name typing. Calls `game.draw_state()` every frame (60 FPS). Saves the highscores when the window is closed. |
 | `game.py`       | `Game` class. Application state machine, mouse-click handling on the buttons, config loading (`get_config`), level sequence, score hand-off, name entry for the highscore. Owns the `Engine`. |
 | `engine.py`     | `Engine` class. Fixes the maze size (17 × 17) and cell size (65 px), creates the `Drawer`, starts each `Level`, moves the player and ghosts every frame, runs the collision checks, detects the end of a level, tracks pause time and draws the game elements. |
 | `levels.py`     | `Level` class. Builds one level: ghost speed from the level number, maze from the `mazegenerator` package, pacgums and super-pacgums, the `Player` and the 4 ghosts. Handles pacgum / super-pacgum / ghost collisions, the 8 s frightened timer and the 110 s level timer. |
@@ -348,7 +346,6 @@ It contains (among others):
 
 - [The Pac-Man Dossier](https://pacman.holenet.info/): in-depth description of the original game's mechanics and ghost behavior
 - [Pac-Man (Wikipedia)](https://en.wikipedia.org/wiki/Pac-Man): history and background
-- [Python documentation](https://docs.python.org/3/)
 - [pygame-ce documentation](https://pyga.me/docs/)
 - [uv documentation](https://docs.astral.sh/uv/)
 - [PEP 8](https://peps.python.org/pep-0008/) and [PEP 257](https://peps.python.org/pep-0257/): style and docstring conventions

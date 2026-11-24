@@ -12,15 +12,25 @@ from pydantic import ValidationError
 
 def get_config(config: str) -> dict:
     if len(sys.argv) != 2:
-        raise ValueError("Usage: python3 pac-man.py config.json")
+        print("Usage: python3 pac-man.py config.json")
+        exit(1)
 
     config_path = pathlib.Path(config)
     if config_path.suffix != ".json":
-        raise ValueError("Config file must be a JSON file")
+        print("Config file must be a JSON file")
+        exit(1)
+
+    def reject_duplicates(pairs: dict) -> dict:
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"Duplicate key: {key}")
+            result[key] = value
+        return result
 
     try:
         with open(config, "r") as f:
-            content = commentjson.load(f)
+            content = commentjson.load(f, object_pairs_hook=reject_duplicates)
         ConfigValidator(**content)
         return dict(content)
 
@@ -37,6 +47,14 @@ def get_config(config: str) -> dict:
             "seed": 42
         }
 
+    except commentjson.commentjson.JSONLibraryException:
+        print("Error in config file (invalid syntax)"
+              " using default config")
+        return {
+            "difficulty": "normal",
+            "seed": 42
+        }
+
     except Exception:
         print("Error reading config file, using default config")
         return {
@@ -47,7 +65,7 @@ def get_config(config: str) -> dict:
 
 class Game():
 
-    def __init__(self, width: int = 1600, height: int = 1800) -> None:
+    def __init__(self, width: int = 1600, height: int = 1700) -> None:
 
         self.config = get_config(sys.argv[1])
         pygame.init()
@@ -60,7 +78,7 @@ class Game():
         self.scores: list[int] = []
         self.engine = Engine(self.config, self.screen)
         self.alphanum = Drawer.alphanum
-        self.levels = iter([1])
+        self.levels = iter([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
 
     @staticmethod
     def is_clicked(mx: int, my: int, bx: int, by: int, bw: int, bh: int
@@ -69,7 +87,7 @@ class Game():
 
     def reset_game(self, state: str) -> None:
         self.state = state
-        self.score = Player.score  # what this line do
+        self.score = Player.score
         Player.score = 0
         Player.lives = 3
         self.levels = iter([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])

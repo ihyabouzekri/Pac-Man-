@@ -24,20 +24,26 @@ class Player:
         self.touchable = True
         self.respawn_timer = 0.0
 
-        self.pac_left_down = pygame.image.load(
-            "graphics/pac_man/pac_left_down.png")
-        self.pac_right_down = pygame.image.load(
-            "graphics/pac_man/pac_right_down.png")
-        self.pac_left = pygame.image.load(
-            "graphics/pac_man/pac_left.png")
-        self.pac_right = pygame.image.load(
-            "graphics/pac_man/pac_right.png")
-        self.pac_right_up = pygame.image.load(
-            "graphics/pac_man/pac_right_up.png")
-        self.pac_left_up = pygame.image.load(
-            "graphics/pac_man/pac_left_up.png")
-        self.pac_back = pygame.image.load(
-            "graphics/pac_man/pac_back.png")
+        try:
+            self.pac_left_down = pygame.image.load(
+                "graphics/pac_man/pac_left_down.png")
+            self.pac_right_down = pygame.image.load(
+                "graphics/pac_man/pac_right_down.png")
+            self.pac_left = pygame.image.load(
+                "graphics/pac_man/pac_left.png")
+            self.pac_right = pygame.image.load(
+                "graphics/pac_man/pac_right.png")
+            self.pac_right_up = pygame.image.load(
+                "graphics/pac_man/pac_right_up.png")
+            self.pac_left_up = pygame.image.load(
+                "graphics/pac_man/pac_left_up.png")
+            self.pac_back = pygame.image.load(
+                "graphics/pac_man/pac_back.png")
+        except OSError as e:
+            print(f"Error occured while loading the image."
+                  f"{e}")
+            pygame.quit()
+            exit(1)
         self.changed_direction = False
         self.facing_right = True
         self.close_mouth = True

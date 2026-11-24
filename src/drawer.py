@@ -18,44 +18,50 @@ class Drawer:
     except Exception:
         highscores = []
 
-    alphanum = {
-        "0": pygame.image.load("graphics/alphanumerique/0.png"),
-        "1": pygame.image.load("graphics/alphanumerique/1.png"),
-        "2": pygame.image.load("graphics/alphanumerique/2.png"),
-        "3": pygame.image.load("graphics/alphanumerique/3.png"),
-        "4": pygame.image.load("graphics/alphanumerique/4.png"),
-        "5": pygame.image.load("graphics/alphanumerique/5.png"),
-        "6": pygame.image.load("graphics/alphanumerique/6.png"),
-        "7": pygame.image.load("graphics/alphanumerique/7.png"),
-        "8": pygame.image.load("graphics/alphanumerique/8.png"),
-        "9": pygame.image.load("graphics/alphanumerique/9.png"),
-        "q": pygame.image.load("graphics/alphanumerique/Q.png"),
-        "w": pygame.image.load("graphics/alphanumerique/W.png"),
-        "e": pygame.image.load("graphics/alphanumerique/E.png"),
-        "r": pygame.image.load("graphics/alphanumerique/R.png"),
-        "t": pygame.image.load("graphics/alphanumerique/T.png"),
-        "y": pygame.image.load("graphics/alphanumerique/Y.png"),
-        "u": pygame.image.load("graphics/alphanumerique/U.png"),
-        "i": pygame.image.load("graphics/alphanumerique/I.png"),
-        "o": pygame.image.load("graphics/alphanumerique/O.png"),
-        "p": pygame.image.load("graphics/alphanumerique/P.png"),
-        "a": pygame.image.load("graphics/alphanumerique/A.png"),
-        "s": pygame.image.load("graphics/alphanumerique/S.png"),
-        "d": pygame.image.load("graphics/alphanumerique/D.png"),
-        "f": pygame.image.load("graphics/alphanumerique/F.png"),
-        "g": pygame.image.load("graphics/alphanumerique/G.png"),
-        "h": pygame.image.load("graphics/alphanumerique/H.png"),
-        "j": pygame.image.load("graphics/alphanumerique/J.png"),
-        "k": pygame.image.load("graphics/alphanumerique/K.png"),
-        "l": pygame.image.load("graphics/alphanumerique/L.png"),
-        "z": pygame.image.load("graphics/alphanumerique/Z.png"),
-        "x": pygame.image.load("graphics/alphanumerique/X.png"),
-        "c": pygame.image.load("graphics/alphanumerique/C.png"),
-        "v": pygame.image.load("graphics/alphanumerique/V.png"),
-        "b": pygame.image.load("graphics/alphanumerique/B.png"),
-        "n": pygame.image.load("graphics/alphanumerique/N.png"),
-        "m": pygame.image.load("graphics/alphanumerique/M.png")
-    }
+    try:
+        alphanum = {
+            "0": pygame.image.load("graphics/alphanumerique/0.png"),
+            "1": pygame.image.load("graphics/alphanumerique/1.png"),
+            "2": pygame.image.load("graphics/alphanumerique/2.png"),
+            "3": pygame.image.load("graphics/alphanumerique/3.png"),
+            "4": pygame.image.load("graphics/alphanumerique/4.png"),
+            "5": pygame.image.load("graphics/alphanumerique/5.png"),
+            "6": pygame.image.load("graphics/alphanumerique/6.png"),
+            "7": pygame.image.load("graphics/alphanumerique/7.png"),
+            "8": pygame.image.load("graphics/alphanumerique/8.png"),
+            "9": pygame.image.load("graphics/alphanumerique/9.png"),
+            "q": pygame.image.load("graphics/alphanumerique/Q.png"),
+            "w": pygame.image.load("graphics/alphanumerique/W.png"),
+            "e": pygame.image.load("graphics/alphanumerique/E.png"),
+            "r": pygame.image.load("graphics/alphanumerique/R.png"),
+            "t": pygame.image.load("graphics/alphanumerique/T.png"),
+            "y": pygame.image.load("graphics/alphanumerique/Y.png"),
+            "u": pygame.image.load("graphics/alphanumerique/U.png"),
+            "i": pygame.image.load("graphics/alphanumerique/I.png"),
+            "o": pygame.image.load("graphics/alphanumerique/O.png"),
+            "p": pygame.image.load("graphics/alphanumerique/P.png"),
+            "a": pygame.image.load("graphics/alphanumerique/A.png"),
+            "s": pygame.image.load("graphics/alphanumerique/S.png"),
+            "d": pygame.image.load("graphics/alphanumerique/D.png"),
+            "f": pygame.image.load("graphics/alphanumerique/F.png"),
+            "g": pygame.image.load("graphics/alphanumerique/G.png"),
+            "h": pygame.image.load("graphics/alphanumerique/H.png"),
+            "j": pygame.image.load("graphics/alphanumerique/J.png"),
+            "k": pygame.image.load("graphics/alphanumerique/K.png"),
+            "l": pygame.image.load("graphics/alphanumerique/L.png"),
+            "z": pygame.image.load("graphics/alphanumerique/Z.png"),
+            "x": pygame.image.load("graphics/alphanumerique/X.png"),
+            "c": pygame.image.load("graphics/alphanumerique/C.png"),
+            "v": pygame.image.load("graphics/alphanumerique/V.png"),
+            "b": pygame.image.load("graphics/alphanumerique/B.png"),
+            "n": pygame.image.load("graphics/alphanumerique/N.png"),
+            "m": pygame.image.load("graphics/alphanumerique/M.png")
+        }
+    except OSError as e:
+        print(f"Error occured while loading the image."
+              f"{e}")
+        pygame.quit()
+        exit(1)
 
     def load_images(self) -> None:
         self._load_wall_images()
@@ -84,7 +90,7 @@ class Drawer:
         self.pause = pygame.image.load("graphics/other_assets/pause.png")
         self.hscores = pygame.image.load(
             "graphics/other_assets/high_scores.png")
-        self.black_bg = pygame.image.load("graphics/other_assets/black_bg.jpg")
+        self.black_bg = pygame.image.load("graphics/other_assets/black_bg.png")
         self.win = pygame.image.load("graphics/other_assets/you_win.png")
         self.lose = pygame.image.load("graphics/other_assets/you_lose.png")
 
@@ -174,9 +180,9 @@ class Drawer:
                 if (cell & N) and (cell & W) and (cell & E) and (cell & S):
                     screen.blit(self.full, (px, py))
                     continue
-                if (cell & N) and y != 0 and grid[y - 1][x] != 15:
+                if (cell & N) and grid[y - 1][x] != 15:
                     screen.blit(self.horizontal, (px, py))
-                if (cell & W) and x != 0 and grid[y][x - 1] != 15:
+                if (cell & W) and grid[y][x - 1] != 15:
                     screen.blit(self.vertical, (px, py))
 
                 # draws borders
@@ -184,10 +190,6 @@ class Drawer:
                     screen.blit(self.vertical, (px + cell_size, py))
                 if y == len(grid) - 1:
                     screen.blit(self.horizontal, (px, py + cell_size))
-                if y == 0:
-                    screen.blit(self.horizontal, (px, py))
-                if x == 0:
-                    screen.blit(self.vertical, (px, py))
 
         # corners
         screen.blit(self.full, (len(grid[0]) * cell_size + 247, 196))

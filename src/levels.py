@@ -73,10 +73,10 @@ class Level:
                        ) -> list[RedGhost | OrangeGhost | PinkGhost |
                                  BlueGhost]:
         return [
-            RedGhost(self.grid, ghosts_speed["red"], cell_size),
-            OrangeGhost(self.grid, ghosts_speed["orange"], cell_size),
-            PinkGhost(self.grid, ghosts_speed["pink"], cell_size),
-            BlueGhost(self.grid, ghosts_speed["blue"], cell_size)
+            RedGhost(self.grid, ghosts_speed["red"]),
+            OrangeGhost(self.grid, ghosts_speed["orange"]),
+            PinkGhost(self.grid, ghosts_speed["pink"]),
+            BlueGhost(self.grid, ghosts_speed["blue"])
         ]
 
     @staticmethod

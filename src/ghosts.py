@@ -9,7 +9,7 @@ Cell = tuple[int, int]
 
 class Ghost:
     def __init__(self, spawn: Cell, grid: Grid, vitess: float,
-                 cell_size: int, image: str) -> None:
+                 image: str) -> None:
         self.grid = grid
         self.grid_x = len(grid[0]) - 1
         self.grid_y = len(grid) - 1
@@ -18,10 +18,18 @@ class Ghost:
         self.mode = "chase"  # "chase", "frightened", "eaten"
         self.path: list[Cell] = []
         self.frightened_timer = 0.0
-        self.image = pygame.image.load(image)
+        try:
+            self.image = pygame.image.load(image)
+        except OSError as e:
+            print(f"Error occured while loading the image."
+                  f"{e}")
+            pygame.quit()
+            exit(1)
 
         # added this to make the move smooth
         self.vitess = vitess / 60
+        self.normal_vitess = vitess / 60
+        self.eaten_vitess = 4 / 60
         self.progress = 0.0
         self.old_cell = Vector2(spawn)
 
@@ -29,9 +37,16 @@ class Ghost:
         self.eaten_timer = 0.0
 
         # shared images
-        self.frightened_image = pygame.image.load(
-            "graphics/ghosts/frightened_ghost.png")
-        self.eaten_image = pygame.image.load("graphics/ghosts/eaten_ghost.png")
+        try:
+            self.frightened_image = pygame.image.load(
+                "graphics/ghosts/frightened_ghost.png")
+            self.eaten_image = pygame.image.load(
+                "graphics/ghosts/eaten_ghost.png")
+        except OSError as e:
+            print(f"Error occured while loading the image."
+                  f"{e}")
+            pygame.quit()
+            exit(1)
 
     def set_path(self, target: Vector2) -> list[Cell]:
         max_y = self.grid_x
@@ -73,6 +88,7 @@ class Ghost:
                         else:
                             self.mode = "frightened"
                         self.eaten_timer = 0
+                        self.vitess = self.normal_vitess
                 return
 
             self.path = self.set_path(Vector2(self.spawn))
@@ -90,7 +106,7 @@ class Ghost:
     def move(self) -> None:
         if self.path:  # Check if there are still positions left in the path
             if self.progress >= 1:
-                self.progress = 0
+                self.progress -= 1
                 self.old_cell = Vector2(self.x, self.y)
                 next_cell = self.path.pop(0)
                 self.x, self.y = next_cell
@@ -120,9 +136,9 @@ class Ghost:
 
 
 class RedGhost(Ghost):
-    def __init__(self, grid: Grid, speed: float, cell_size: int,
+    def __init__(self, grid: Grid, speed: float,
                  image: str = "graphics/ghosts/red.png"):
-        super().__init__((0, 0), grid, speed, cell_size, image)
+        super().__init__((0, 0), grid, speed, image)
 
     def get_target_cell(self, pacman: Vector2, direction: Vector2
                         ) -> tuple[float, float]:
@@ -130,10 +146,10 @@ class RedGhost(Ghost):
 
 
 class OrangeGhost(Ghost):
-    def __init__(self, grid: Grid, speed: float, cell_size: int,
+    def __init__(self, grid: Grid, speed: float,
                  image: str = "graphics/ghosts/orange.png"):
         super().__init__((len(grid) - 1, len(grid[0]) - 1),
-                         grid, speed, cell_size, image)
+                         grid, speed, image)
 
     def get_target_cell(self, pacman: Vector2, direction: Vector2
                         ) -> tuple[float, float]:
@@ -143,9 +159,9 @@ class OrangeGhost(Ghost):
 
 
 class PinkGhost(Ghost):
-    def __init__(self, grid: Grid, speed: float, cell_size: int,
+    def __init__(self, grid: Grid, speed: float,
                  image: str = "graphics/ghosts/pink.png"):
-        super().__init__((len(grid) - 1, 0), grid, speed, cell_size, image)
+        super().__init__((len(grid) - 1, 0), grid, speed, image)
 
     def get_target_cell(self, pacman: Vector2, direction: Vector2
                         ) -> tuple[float, float]:
@@ -155,9 +171,9 @@ class PinkGhost(Ghost):
 
 
 class BlueGhost(Ghost):
-    def __init__(self, grid: Grid, speed: float, cell_size: int,
+    def __init__(self, grid: Grid, speed: float,
                  image: str = "graphics/ghosts/blue.png"):
-        super().__init__((0, len(grid) - 1), grid, speed, cell_size, image)
+        super().__init__((0, len(grid) - 1), grid, speed, image)
 
     def get_target_cell(self, pacman: Vector2, direction: Vector2
                         ) -> tuple[float, float]:

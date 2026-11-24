@@ -5,7 +5,7 @@ except ImportError:
     exit(1)
 
 import json
-from .game import Game
+from src.game import Game
 
 
 def main() -> None:
@@ -24,7 +24,7 @@ def main() -> None:
 
             elif game.state == "GAME":
                 if event.type == pygame.KEYDOWN:
-                    game.engine.change_player_direction(event)
+                    game.engine.process_keydown(event)
 
             elif game.state in ("WIN", "LOSE"):
                 if event.type == pygame.KEYDOWN:
@@ -42,8 +42,7 @@ def main() -> None:
 if __name__ == "__main__":
     try:
         main()
-    except (KeyboardInterrupt, OSError, ValueError) as e:
+    except (KeyboardInterrupt, Exception) as e:
         print("An error occurred:", e)
-        exit(1)
 
     pygame.quit()

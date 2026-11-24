@@ -14,7 +14,13 @@ class Engine:
         self.config = config
         self.screen = screen
         self.drawer = Drawer()
-        self.drawer.load_images()
+        try:
+            self.drawer.load_images()
+        except OSError as e:
+            print(f"Error occured while loading the image."
+                  f"{e}")
+            pygame.quit()
+            exit(1)
 
     def lunch_new_level(self, level_num: int) -> None:
         self.level = Level(self.config, level_num)
@@ -42,8 +48,8 @@ class Engine:
             ghost.move()
 
     def _check_colisions(self) -> None:
-        self.level.check_gums()
         # incease gums eated +1 if normal gum,
+        self.level.check_gums()
         # change ghost ghosts.mode + ghost.update_path()
         self.level.check_supergums()
 
@@ -86,6 +92,7 @@ class Engine:
                     return
                 elif ghost.mode == "frightened":
                     ghost.mode = "eaten"
+                    ghost.vitess = ghost.eaten_vitess
                     ghost.update_path(self.player.cell,
                                       self.player.move_direction)
                     Player.score += 20
@@ -125,8 +132,20 @@ class Engine:
             "grid": self.level.grid
         }
 
-    def change_player_direction(self, event: pygame.event.Event) -> None:
+    def _change_player_direction(self, event: pygame.event.Event) -> None:
         self.player.change_direction(event)
+
+    def _change_game_mode(self) -> None:
+        if self.level.play_mode == "normal":
+            self.level.play_mode = "cheat"
+        else:
+            self.level.play_mode = "normal"
+
+    def process_keydown(self, event: pygame.event.Event) -> None:
+        if event.key == pygame.K_c:
+            self._change_game_mode()
+        else:
+            self._change_player_direction(event)
 
     def _draw_elements(self) -> None:
         self.screen.blit(self.drawer.black_bg)
