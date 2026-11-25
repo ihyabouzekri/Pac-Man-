@@ -6,7 +6,7 @@ behavior modes, and drawing, plus four subclasses (`RedGhost`,
 corner and in how they choose a target while chasing.
 """
 
-from src.bfs import pathfinding
+from src.bfs import Bfs
 import pygame
 import time
 from pygame import Vector2
@@ -72,6 +72,7 @@ class Ghost:
                 frames per second (it is divided by 60 internally).
             image: The path to the sprite used in ``"chase"`` mode.
         """
+        self.bfs = Bfs()
         self.grid = grid
         self.grid_x = len(grid[0]) - 1
         self.grid_y = len(grid) - 1
@@ -129,7 +130,7 @@ class Ghost:
         tx = int(max(0, min(target.x, max_x)))
         ty = int(max(0, min(target.y, max_y)))
 
-        return pathfinding(self.grid, (self.x, self.y), (tx, ty))
+        return self.bfs.pathfinding(self.grid, (self.x, self.y), (tx, ty))
 
     def get_target_cell(self, pacman_pos: Vector2, pacman_dir: Vector2
                         ) -> tuple[float, float]:
