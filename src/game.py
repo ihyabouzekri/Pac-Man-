@@ -35,7 +35,7 @@ def get_config(config: str) -> dict:
         return dict(content)
 
     except OSError:
-        print(f"Config file not found: {config}, using default config")
+        print(f"Error :Config file not found: {config}")
         exit(1)
 
     except ValidationError as e:

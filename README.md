@@ -21,7 +21,7 @@ The goal of the project is to build a polished game (main menu, game view, pause
 - Pacgums (small dots) fill most corridors; **super-pacgums** sit in the 4 corners.
 - **4 ghosts** start in the 4 corners and chase the player.
 - Eating a super-pacgum makes ghosts **edible** for a short time; eaten ghosts respawn in their corner after a delay.
-- A level is won when every pacgum is eaten. The game has **at least 10 levels**, each with a time limit.
+- A level is won when every pacgum is eaten. The game has **10 levels**, each with a time limit.
 - Score and lives carry over between levels.
 
 ### Game loop
@@ -57,7 +57,7 @@ This uses **uv** to create the virtual environment and install all dependencies 
 ```bash
 make run
 # or, without make:
-uv run -m src config.json
+uv run python3 pac-man.py config.json
 ```
 
 The program takes **exactly one argument**: a JSON configuration file. Any other usage prints a clear usage message and exits cleanly.
@@ -67,7 +67,7 @@ The program takes **exactly one argument**: a JSON configuration file. Any other
 | Rule          | Description                                                                                                                                  |
 |---------------|----------------------------------------------------------------------------------------------------------------------------------------------|
 | `install`     | Install project dependencies with uv.                                                                                                        |
-| `run`         | Run the game (`uv run -m src config.json`).                                                                                                  |
+| `run`         | Run the game (`uv run python3 pac-man.py config.json`).                                                                                                  |
 | `debug`       | Run the game under Python's debugger (`pdb`).                                                                                                |
 | `clean`       | Remove temporary files and caches (`__pycache__`, `.mypy_cache`, ...).                                                                       |
 | `lint`        | `flake8 .` and `mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs`         |
@@ -80,7 +80,7 @@ The program takes **exactly one argument**: a JSON configuration file. Any other
 | Toggle Cheat mode               | **`C`** key (switches between Normal and Cheat mode, press again to go back) |
 | Pause / Resume                  | **Mouse click** (pause button in game, resume button in the pause menu)  |
 | Menu navigation                 | **Mouse click** on the menu buttons                                      |
-| Name entry (highscore)          | **Keyboard**: letters, digits, `Backspace`. **Mouse click** on the save button to validate. |
+| Name entry (highscore)          | **Keyboard**: letters, digits, spaces, `Backspace`. **Mouse click** on the save button to validate. |
 
 ---
 
@@ -92,25 +92,15 @@ The game is configured through a JSON file passed on the command line. It has **
 
 - Standard JSON, **plus comments**: lines starting with `#` are ignored (the file is read with `commentjson`).
 - The file is validated with **pydantic** (`ConfigValidator` in `validation.py`).
-- The three keys are **required**, and **unknown keys are rejected**.
-- If the file is invalid, the game stops with the message `invalid format on config file`.
-- The configuration may be modified during the defense.
+- If the file is invalid, the game works with default balues + clear error message `invalid format on config file`.
 
 ### Keys
 
 | Key          | Type         | Required | Description                                                                                       |
 |--------------|--------------|----------|---------------------------------------------------------------------------------------------------|
-| `difficulty` | string       | yes      | `"normal"` for a regular game, `"cheat"` to make Pac-Man untouchable.                              |
-| `seed`       | int          | yes      | Seed used to generate the maze of the first level.                                                 |
+| `difficulty` | string       |  No      | `"normal"` for a regular game, `"cheat"` to make Pac-Man untouchable.                              |
+| `seed`       | int          |  No      | Seed used to generate the maze of the first level.                                                 |
 
-### Level numbers
-
-The number of a level in `levels` sets two things:
-
-- **Ghost speed**: `1 + 0.25 × level number` cells per second, so higher numbers are harder.
-- **Maze generation**: a level numbered `0` or `1` is generated with the config `seed` (same maze every time). Levels numbered above `1` get a random maze.
-
-The HUD shows this number as the current level.
 
 ### Difficulty
 
@@ -135,8 +125,6 @@ With the `cheat` difficulty a reviewer can play through every level and test pac
 }
 ```
 
-> Standard JSON does not allow comments, so `commentjson` strips them before the file is parsed.
-
 ---
 
 ## Highscore
@@ -156,7 +144,7 @@ With the `cheat` difficulty a reviewer can play through every level and test pac
 
 ### Validation rules
 
-- **Name**: from **3 to 10 characters**, **letters and digits only** (the save button is ignored while the name is shorter than 3 characters).
+- **Name**: from **3 to 10 characters**, **letters, digits and spaces only** (the save button is ignored while the name is shorter than 3 characters).
 - **Score**: a **non-negative integer**.
 
 ### Robustness
@@ -195,11 +183,10 @@ From the generated maze the game places:
 
 - **Language & quality**: Python 3.10+, `flake8`-compliant, type-hinted and checked with `mypy`, PEP 257 docstrings.
 - **Graphics & input**: **pygame-ce** handles the window (1600 × 1800), drawing and events. The player moves with the arrow keys; menus, pause and highscore saving use mouse clicks; the name is typed on the keyboard.
-- **Game loop**: `__main__.py` runs the event loop at 60 FPS. `Game` is a state machine: `MENU`, `GAME`, `PAUSE`, `SCORES`, `INSTR`, `WIN`, `LOSE`.
+- **Game loop**: `pac-man.py` runs the event loop at 60 FPS. `Game` is a state machine: `MENU`, `GAME`, `PAUSE`, `SCORES`, `INSTR`, `WIN`, `LOSE`.
 - **Levels**: one `Level` object is created per level from the `levels` list of the config. When all pacgums are eaten the next level starts; after the last one the player wins. Score and lives are kept between levels.
 - **End of a level**: the level is **won** when every pacgum is eaten. The game is **lost** when the 110 s timer runs out or the last life is lost.
 - **Pause**: clicking the pause button stops the game. The time spent in pause is not counted in the level timer.
-- **HUD**: score, lives, current level and remaining time.
 
 ### Fixed game parameters
 
@@ -258,41 +245,39 @@ With `"difficulty": "cheat"` the ghost collision check that takes a life is skip
 ├── maze_generator/         # Assigned A-Maze-ing package (from another group, unmodified)
 ├── project_management/     # Planning and project-management documents
 ├── packaging/              # Packaging script/spec for itch.io / Steam
+├── pac-man.py              # Entry point (uv run pac-man.py config.json): window loop, events, saves highscores on quit
 └── src/
-    ├── __main__.py         # Entry point (uv run -m src): window loop, events, saves highscores on quit
+    ├── __init__.py         # Used to make src treated as a package
     ├── engine.py           # Gameplay engine: moves entities, collisions, level start/end
     ├── game.py             # Game class: state machine (menu, game, pause, ...), clicks, config loading
     ├── levels.py           # Level creation from the A-Maze-ing package
     ├── player.py           # Player (Pac-Man)
     ├── ghosts.py           # Ghosts and their behavior
     ├── bfs.py              # Breadth-first search pathfinding
-    ├── drawer.py           # Rendering with pygame-ce: screens, maze, entities, HUD, scores
+    ├── drawer.py           # Rendering with pygame-ce: screens, maze, entities, scores
     └── validation.py       # ConfigValidator: validation of the config file
 ```
-
-> Check the one-line description of each file below and correct anything that doesn't match your code.
 
 ### Modules and relationships
 
 | Module          | Responsibility                                                                                                                                                              |
 |-----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `__main__.py`   | Entry point. Creates `Game` and runs the pygame event loop: window close, mouse clicks, arrow keys, 'c' key, name typing. Calls `game.draw_state()` every frame (60 FPS). Saves the highscores when the window is closed. |
+| `pac-man.py`   | Entry point. Creates `Game` and runs the pygame event loop: window close, mouse clicks, arrow keys, 'c' key, name typing. Calls `game.draw_state()` every frame (60 FPS). Saves the highscores when the window is closed. |
 | `game.py`       | `Game` class. Application state machine, mouse-click handling on the buttons, config loading (`get_config`), level sequence, score hand-off, name entry for the highscore. Owns the `Engine`. |
 | `engine.py`     | `Engine` class. Fixes the maze size (17 × 17) and cell size (65 px), creates the `Drawer`, starts each `Level`, moves the player and ghosts every frame, runs the collision checks, detects the end of a level, tracks pause time and draws the game elements. |
 | `levels.py`     | `Level` class. Builds one level: ghost speed from the level number, maze from the `mazegenerator` package, pacgums and super-pacgums, the `Player` and the 4 ghosts. Handles pacgum / super-pacgum / ghost collisions, the 8 s frightened timer and the 110 s level timer. |
 | `player.py`     | `Player` class. Smooth movement between cells, buffered direction, wall checks, respawn in the middle. `score` and `lives` are class attributes shared with `Game` and `Engine`. |
 | `ghosts.py`     | `Ghost` base class (modes, path, movement, drawing) and `RedGhost`, `PinkGhost`, `BlueGhost`, `OrangeGhost`, each with its own corner and chase target.                       |
 | `bfs.py`        | `pathfinding(grid, start, goal)`: shortest path through the maze corridors, used by the ghosts.                                                                             |
-| `drawer.py`     | `Drawer` class. Loads the images from `graphics/`, draws the menus, maze, pacgums, HUD, highscores and the name-entry screen. Holds the highscore list.                       |
+| `drawer.py`     | `Drawer` class. Loads the images from `graphics/`, draws the menus, maze, pacgums, highscores and the name-entry screen. Holds the highscore list.                       |
 | `validation.py` | `ConfigValidator` (pydantic model for the config file) and the validator of the highscore list (name of 3 to 10 characters, non-negative integer score).                      |
 
-> `bfs.py` and `drawer.py` are described from how the other files use them. Check their rows against the code.
 
 ### Relationships
 
 ```mermaid
 flowchart TD
-    M["__main__.py<br/>event loop"] --> G["game.py<br/>Game: state machine"]
+    M["pac-man.py<br/>event loop"] --> G["game.py<br/>Game: state machine"]
     G --> V["validation.py<br/>ConfigValidator"]
     G --> E["engine.py<br/>Engine"]
     E --> D["drawer.py<br/>Drawer"]
@@ -302,12 +287,12 @@ flowchart TD
     H --> B["bfs.py"]
     L --> A[("maze_generator/")]
     D --> R[("graphics/")]
-    G -. "score / lives" .-> P
+    G -. "score" .-> P
     M -. "save on quit" .-> S[("pacman_scores.json")]
     G -. "save on Exit" .-> S
 ```
 
-`__main__.py` creates a **`Game`** and feeds it the events (mouse clicks, keys). **`Game`** loads and validates the config (`validation.py`), decides which screen is active, and owns the **`Engine`**. For each level the **`Engine`** creates a **`Level`**, which generates the maze with the `mazegenerator` package, places the pacgums, and creates the **`Player`** and the 4 **ghosts**. Ghosts use **`bfs.py`** to find their way. The engine moves everything each frame and checks collisions and the end of the level, and signals to `Game` when a level is won or lost. The **`Drawer`** (owned by the engine) draws every screen using the images in `graphics/`. The highscores are written to `pacman_scores.json` when the player quits, either by closing the window (`__main__.py`) or with the *Exit* button (`game.py`).
+`pac-man.py` creates a **`Game`** and feeds it the events (mouse clicks, keys). **`Game`** loads and validates the config (`validation.py`), decides which screen is active, and owns the **`Engine`**. For each level the **`Engine`** creates a **`Level`**, which generates the maze with the `mazegenerator` package, places the pacgums, and creates the **`Player`** and the 4 **ghosts**. Ghosts use **`bfs.py`** to find their way. The engine moves everything each frame and checks collisions and the end of the level, and signals to `Game` when a level is won or lost. The **`Drawer`** (owned by the engine) draws every screen using the images in `graphics/`. The highscores are written to `pacman_scores.json` when the player quits, either by closing the window (`pac-man.py`) or with the *Exit* button (`game.py`).
 
 ---
 
@@ -315,16 +300,15 @@ flowchart TD
 
 We followed a structured approach and kept evidence of it in a dedicated directory:
 
-**[`project_management/`](./project_management/)**
+**[`project_management/`](project_management/)**
 
 It contains (among others):
 
-- Project timeline / Kanban and progress tracking versus plan
-- Project analysis and the choices made
-- Risk analysis and mitigation
-- Team organization (who did what, how decisions were made, how issues were handled)
-- Acceptance test plan (features tested, bugs found and fixed)
-- Summary of blocking points or conflicts
+- Project timeline
+- Team organization (who did what, how decisions were made)
+- tasks done, commits, insights, branch used
+
+check it for more details about this part
 
 **Team**: abouanan, ibouzekr
 
@@ -357,8 +341,5 @@ It contains (among others):
 
 AI tools were used as an assistant, not as a replacement for understanding. Every generated piece was reviewed, tested, and discussed with a peer before being kept.
 
-> Fill this in honestly. Example structure:
-> - **README drafting**: AI helped structure and draft this document from the subject; the content was then checked against the real code.
-> - **Brainstorming**: ideas for ghost behavior and test cases.
-> - **Boilerplate**: repetitive tasks (docstrings, type hints).
-> - **Not delegated**: core game logic, the maze adapter, and the highscore system were designed and written by the team, who can explain them fully.
+- **README drafting**: AI helped structure and draft this document from the subject, the content was the creator me my teammate.
+- **Not delegated**: core game logic, the maze adapter, and the highscore system were designed and written by the ibouzekr and abouanan

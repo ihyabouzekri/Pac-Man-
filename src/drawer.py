@@ -1,4 +1,3 @@
-from __future__ import annotations
 from typing import TYPE_CHECKING
 from src.validation import Highscores
 import pygame
@@ -16,7 +15,7 @@ class Drawer:
         with open("pacman_scores.json", "r") as f:
             highscores = Highscores.validate_json(f.read())[:10]
     except Exception:
-        print("Invalid scores founded !!!")
+        print("Error: Invalid scores founded !!!")
         highscores = []
 
     try:
@@ -207,7 +206,7 @@ class Drawer:
         self._draw_maze_walls(screen, cell_size, level["grid"])
 
     @staticmethod
-    def put_str(game: Game, n: str, name: str, score: str, y: int) -> None:
+    def put_str(game: "Game", n: str, name: str, score: str, y: int) -> None:
         map = game.alphanum
         screen: pygame.Surface = game.screen
         x = 350
@@ -226,6 +225,12 @@ class Drawer:
                     x += 37
                 else:
                     x += 45
+            elif c.isdigit():
+                screen.blit(map[c], (x, y))
+                if c == '1':
+                    x += 30
+                else:
+                    x += 45
             elif c == " ":
                 x += 45
         x = 1050
@@ -237,7 +242,7 @@ class Drawer:
                 x += 45
 
     @staticmethod
-    def put_name(game: Game, x: int, y: int, score: str) -> None:
+    def put_name(game: "Game", x: int, y: int, score: str) -> None:
         map = game.alphanum
         screen: pygame.Surface = game.screen
         for c in game.name:
@@ -249,6 +254,12 @@ class Drawer:
                     x += 55
                 elif c in ('i', 'I'):
                     x += 37
+                else:
+                    x += 45
+            elif c.isdigit():
+                screen.blit(map[c], (x, y))
+                if c == '1':
+                    x += 30
                 else:
                     x += 45
             elif c == " ":
@@ -263,7 +274,7 @@ class Drawer:
         x += 55
 
     @staticmethod
-    def print_scores(game: Game) -> None:
+    def print_scores(game: "Game") -> None:
         y = 500
         n = 1
         scores = sorted(Drawer.highscores,
