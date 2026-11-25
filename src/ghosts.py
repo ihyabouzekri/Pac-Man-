@@ -1,4 +1,4 @@
-from .bfs import pathfinding
+from src.bfs import pathfinding
 import pygame
 import time
 from pygame import Vector2

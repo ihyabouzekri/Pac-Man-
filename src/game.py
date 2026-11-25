@@ -35,7 +35,7 @@ def get_config(config: str) -> dict:
         return dict(content)
 
     except OSError:
-        print(f"Error: Config file not found: {config}")
+        print(f"Error :Config file not found: {config}")
         exit(1)
 
     except ValidationError as e:
@@ -151,7 +151,8 @@ class Game():
 
             elif self.is_clicked(mx, my, 672, 1133, 278, 122):
                 with open("pacman_scores.json", "w") as f:
-                    json.dump(self.engine.drawer.highscores[:10], f)
+                    json.dump(sorted(self.engine.drawer.highscores,
+                                     key=lambda x: x[1], reverse=True)[:10], f)
                 pygame.quit()
                 sys.exit()
 

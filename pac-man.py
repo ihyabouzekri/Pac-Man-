@@ -15,7 +15,8 @@ def main() -> None:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 with open("pacman_scores.json", "w") as f:
-                    json.dump(game.engine.drawer.highscores[:10], f)
+                    json.dump(sorted(game.engine.drawer.highscores,
+                                     key=lambda x: x[1], reverse=True)[:10], f)
                 return
 
             # check mouse click
@@ -30,7 +31,8 @@ def main() -> None:
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_BACKSPACE and game.name:
                         game.name = game.name[:-1]
-                    elif len(game.name) < 10 and event.unicode.isalnum():
+                    elif len(game.name) < 10 and (event.unicode.isalnum(
+                    ) or event.unicode == " "):
                         game.name += event.unicode
 
         game.draw_state()
