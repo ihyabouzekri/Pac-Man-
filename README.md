@@ -103,14 +103,6 @@ The game is configured through a JSON file passed on the command line. It has **
 | `difficulty` | string       | yes      | `"normal"` for a regular game, `"cheat"` to make Pac-Man untouchable.                              |
 | `seed`       | int          | yes      | Seed used to generate the maze of the first level.                                                 |
 
-### Level numbers
-
-The number of a level in `levels` sets two things:
-
-- **Ghost speed**: `1 + 0.25 × level number` cells per second, so higher numbers are harder.
-- **Maze generation**: a level numbered `0` or `1` is generated with the config `seed` (same maze every time). Levels numbered above `1` get a random maze.
-
-The HUD shows this number as the current level.
 
 ### Difficulty
 
@@ -302,7 +294,7 @@ flowchart TD
     H --> B["bfs.py"]
     L --> A[("maze_generator/")]
     D --> R[("graphics/")]
-    G -. "score / lives" .-> P
+    G -. "score" .-> P
     M -. "save on quit" .-> S[("pacman_scores.json")]
     G -. "save on Exit" .-> S
 ```
