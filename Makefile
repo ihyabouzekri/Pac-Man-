@@ -7,7 +7,6 @@ MYPY_FLAGS = --warn-return-any --warn-unused-ignores --ignore-missing-imports \
 
 install:
 	uv sync
-	uv pip install flake8 mypy
 
 run:
 	$(PYTHON) $(MAIN) $(CONFIG)

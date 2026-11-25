@@ -16,6 +16,7 @@ class Drawer:
         with open("pacman_scores.json", "r") as f:
             highscores = Highscores.validate_json(f.read())[:10]
     except Exception:
+        print("Invalid scores founded !!!")
         highscores = []
 
     try:
@@ -216,6 +217,8 @@ class Drawer:
         x = 460
         for c in name:
             if c.isalpha():
+                if c.isupper():
+                    c = c.lower()
                 screen.blit(map[c.lower()], (x, y))
                 if c in ('m', 'M', 'w', 'W'):
                     x += 55
@@ -223,6 +226,8 @@ class Drawer:
                     x += 37
                 else:
                     x += 45
+            elif c == " ":
+                x += 45
         x = 1050
         for c in score:
             screen.blit(map[c], (x, y))
@@ -236,7 +241,9 @@ class Drawer:
         map = game.alphanum
         screen: pygame.Surface = game.screen
         for c in game.name:
-            if c.isalpha() or c == " ":
+            if c.isalpha():
+                if c.isupper():
+                    c = c.lower()
                 screen.blit(map[c], (x, y))
                 if c in ('m', 'M', 'w', 'W'):
                     x += 55
@@ -244,6 +251,8 @@ class Drawer:
                     x += 37
                 else:
                     x += 45
+            elif c == " ":
+                x += 50
         x, y = 463, 509
         for c in score:
             screen.blit(map[c], (x, y))
