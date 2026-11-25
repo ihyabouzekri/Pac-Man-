@@ -17,91 +17,96 @@ from src.player import Player
 from pydantic import ValidationError
 
 
-def get_config(config: str) -> dict:
-    """Load and validate the game configuration from a JSON file.
+class ConfigLoader:
+    @staticmethod
+    def get_config(config: list[str]) -> dict:
+        """Load and validate the game configuration from a JSON file.
 
-    The file may contain comments (it is parsed with ``commentjson``)
-    and must not contain duplicate keys. The program exits if the
-    command line does not have exactly one argument, if the path does
-    not end in ``.json``, or if the file cannot be opened. If the file
-    is invalid (bad syntax, duplicate keys, or failed validation), an
-    error is printed and the default configuration is returned instead.
-
-    Args:
-        config: The path to the JSON configuration file.
-
-    Returns:
-        The configuration as a dictionary. When the file is invalid, the
-        default ``{"difficulty": "normal", "seed": 42}``.
-
-    Raises:
-        SystemExit: If the usage is wrong, the extension is not
-            ``.json``, or the file cannot be read.
-    """
-    if len(sys.argv) != 2:
-        print("Usage: python3 pac-man.py config.json")
-        exit(1)
-
-    config_path = pathlib.Path(config[1])
-    if config_path.suffix != ".json":
-        print("Config file must be a JSON file")
-        exit(1)
-
-    def reject_duplicates(pairs: dict) -> dict:
-        """Build a dictionary from key/value pairs, rejecting duplicates.
-
-        Used as the ``object_pairs_hook`` when parsing the JSON file.
+        The file may contain comments (it is parsed with ``commentjson``)
+        and must not contain duplicate keys. The program exits if the
+        command line does not have exactly one argument, if the path does
+        not end in ``.json``, or if the file cannot be opened. If the file
+        is invalid (bad syntax, duplicate keys, or failed validation), an
+        error is printed and the default configuration is returned instead.
 
         Args:
-            pairs: The ``(key, value)`` pairs of one JSON object, in
-                file order.
+            config: The path to the JSON configuration file.
 
         Returns:
-            A dictionary built from the pairs.
+            The configuration as a dictionary. When the file is invalid, the
+            default ``{"difficulty": "normal", "seed": 42}``.
 
         Raises:
-            ValueError: If a key appears more than once.
+            SystemExit: If the usage is wrong, the extension is not
+                ``.json``, or the file cannot be read.
         """
-        result = {}
-        for key, value in pairs:
-            if key in result:
-                raise ValueError(f"Duplicate key: {key}")
-            result[key] = value
-        return result
+        if len(sys.argv) != 2:
+            print("Usage: python3 pac-man.py config.json")
+            exit(1)
 
-    try:
-        with open(config[1], "r") as f:
-            content = commentjson.load(f, object_pairs_hook=reject_duplicates)
-        ConfigValidator(**content)
-        return dict(content)
+        config_path = pathlib.Path(config[1])
+        if config_path.suffix != ".json":
+            print("Config file must be a JSON file")
+            exit(1)
 
-    except OSError:
-        print(f"Error: Config file not found: {config[1]}")
-        exit(1)
+        def reject_duplicates(pairs: dict) -> dict:
+            """Build a dictionary from key/value pairs, rejecting duplicates.
 
-    except ValidationError as e:
-        for error in e.errors():
-            print(f"Config validation error: {error['loc']} - {error['msg']}")
-        print("Switch to using default config")
-        return {
-            "difficulty": "normal",
-            "seed": 42
-        }
+            Used as the ``object_pairs_hook`` when parsing the JSON file.
 
-    except commentjson.commentjson.JSONLibraryException:
-        print("Error in config file (invalid syntax)"
-              " using default config")
-        return {
-            "difficulty": "normal",
-            "seed": 42
-        }
+            Args:
+                pairs: The ``(key, value)`` pairs of one JSON object, in
+                    file order.
 
-    except Exception:
-        print("Error reading config file, using default config")
-        return {
-            "difficulty": "normal",
-            "seed": 42
-        }
+            Returns:
+                A dictionary built from the pairs.
+
+            Raises:
+                ValueError: If a key appears more than once.
+            """
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError(f"Duplicate key: {key}")
+                result[key] = value
+            return result
+
+        try:
+            with open(config[1], "r") as f:
+                content = commentjson.load(f,
+                                           object_pairs_hook=reject_duplicates)
+            ConfigValidator(**content)
+            return dict(content)
+
+        except OSError:
+            print(f"Error: Config file not found: {config[1]}")
+            exit(1)
+
+        except ValidationError as e:
+            for error in e.errors():
+                print(
+                    f"Config validation error: {error['loc']} - {error['msg']}"
+                    )
+            print("Switch to using default config")
+            return {
+                "difficulty": "normal",
+                "seed": 42
+            }
+
+        except commentjson.commentjson.JSONLibraryException:
+            print("Error in config file (invalid syntax)"
+                  " using default config")
+            return {
+                "difficulty": "normal",
+                "seed": 42
+            }
+
+        except Exception:
+            print("Error reading config file, using default config")
+            return {
+                "difficulty": "normal",
+                "seed": 42
+            }
 
 
 class Game():
@@ -135,7 +140,8 @@ class Game():
             height: The window height, in pixels.
         """
 
-        self.config = get_config(sys.argv)
+        loader = ConfigLoader()
+        self.config = loader.get_config(sys.argv)
         pygame.init()
         pygame.display.set_caption("Our PacMan :D")
         self.screen: pygame.Surface = pygame.display.set_mode((width, height))
