@@ -42,12 +42,12 @@ class ConfigLoader:
         """
         if len(sys.argv) != 2:
             print("Usage: python3 pac-man.py config.json")
-            exit(1)
+            sys.exit(1)
 
         config_path = pathlib.Path(config[1])
         if config_path.suffix != ".json":
             print("Config file must be a JSON file")
-            exit(1)
+            sys.exit(1)
 
         def reject_duplicates(pairs: dict) -> dict:
             """Build a dictionary from key/value pairs, rejecting duplicates.
@@ -80,7 +80,7 @@ class ConfigLoader:
 
         except OSError:
             print(f"Error: Config file not found: {config[1]}")
-            exit(1)
+            sys.exit(1)
 
         except ValidationError as e:
             for error in e.errors():

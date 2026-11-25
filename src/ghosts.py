@@ -8,11 +8,15 @@ corner and in how they choose a target while chasing.
 
 from src.bfs import Bfs
 import pygame
+import sys
 import time
+from pathlib import Path
 from pygame import Vector2
 
 Grid = list[list[int]]
 Cell = tuple[int, int]
+
+FILE = str(Path(__file__).parents[1]) + "/"
 
 
 class Ghost:
@@ -82,12 +86,12 @@ class Ghost:
         self.path: list[Cell] = []
         self.frightened_timer = 0.0
         try:
-            self.image = pygame.image.load(image)
+            self.image = pygame.image.load( FILE + image)
         except OSError as e:
             print(f"Error occured while loading the image."
                   f"{e}")
             pygame.quit()
-            exit(1)
+            sys.exit(1)
 
         # added this to make the move smooth
         self.vitess = vitess / 60
@@ -101,15 +105,15 @@ class Ghost:
 
         # shared images
         try:
-            self.frightened_image = pygame.image.load(
+            self.frightened_image = pygame.image.load( FILE +
                 "graphics/ghosts/frightened_ghost.png")
-            self.eaten_image = pygame.image.load(
+            self.eaten_image = pygame.image.load( FILE +
                 "graphics/ghosts/eaten_ghost.png")
         except OSError as e:
             print(f"Error occured while loading the image."
                   f"{e}")
             pygame.quit()
-            exit(1)
+            sys.exit(1)
 
     def set_path(self, target: Vector2) -> list[Cell]:
         """Compute a shortest path from the ghost's cell to a target.

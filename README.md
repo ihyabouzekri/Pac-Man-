@@ -182,7 +182,7 @@ From the generated maze the game places:
 ### Technical summary
 
 - **Language & quality**: Python 3.10+, `flake8`-compliant, type-hinted and checked with `mypy`, PEP 257 docstrings.
-- **Graphics & input**: **pygame-ce** handles the window (1600 × 1800), drawing and events. The player moves with the arrow keys; menus, pause and highscore saving use mouse clicks; the name is typed on the keyboard.
+- **graphics & input**: **pygame-ce** handles the window (1600 × 1800), drawing and events. The player moves with the arrow keys; menus, pause and highscore saving use mouse clicks; the name is typed on the keyboard.
 - **Game loop**: `pac-man.py` runs the event loop at 60 FPS. `Game` is a state machine: `MENU`, `GAME`, `PAUSE`, `SCORES`, `INSTR`, `WIN`, `LOSE`.
 - **Levels**: one `Level` object is created per level from the `levels` list of the config. When all pacgums are eaten the next level starts; after the last one the player wins. Score and lives are kept between levels.
 - **End of a level**: the level is **won** when every pacgum is eaten. The game is **lost** when the 110 s timer runs out or the last life is lost.

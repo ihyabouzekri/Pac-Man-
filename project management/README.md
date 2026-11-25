@@ -43,7 +43,7 @@ We split the project along a natural line: **Ihya focused on the player and the 
 | Player | Pac-Man movement, smooth movement, mouth animation |
 | Collectibles | Drawing gums, eating gums, super gum behavior |
 | Ghost interaction | Ghosts flee after a super gum, player/ghost collisions |
-| Graphics | Game graphics, per-mode graphics, ghost smooth movement |
+| graphics | Game graphics, per-mode graphics, ghost smooth movement |
 | Game flow | Level progress, final working version, cleanup |
 | Testing | Testing and fixing bugs and logic issues |
 | UI polish | Fixed the score display on the win and lose screens |

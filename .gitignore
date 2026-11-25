@@ -4,3 +4,5 @@ mazegenerator/__pycache__
 .vscode
 .venv
 .mypy_cache
+pacman.spec
+build

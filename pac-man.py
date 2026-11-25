@@ -4,12 +4,12 @@ Run it with ``python3 pac-man.py config.json``. It checks that pygame is
 installed, creates the `Game`, and runs the main loop: event handling,
 drawing, and frame-rate limiting.
 """
-
+import sys
 try:
     import pygame
 except ImportError:
     print("pygame is not installed. Please install it to run the game.")
-    exit(1)
+    sys.exit(1)
 
 import json
 from src.game import Game

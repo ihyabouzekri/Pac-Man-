@@ -12,8 +12,9 @@ run:
 	$(PYTHON) $(MAIN) $(CONFIG)
 
 package:
-	uv pip install pyinstaller
-	uv run pyinstaller --noconfirm --onedir --name pacman $(MAIN)
+	uv run pyinstaller --onefile --name pacman \
+		--add-data "graphics:graphics" \
+		$(MAIN)
 
 debug:
 	$(PYTHON) -m pdb $(MAIN) $(CONFIG)

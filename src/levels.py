@@ -7,6 +7,7 @@ modes, and the level timer.
 
 import random
 import time
+import sys
 import pygame
 from src.player import Player
 from src.ghosts import RedGhost, BlueGhost, PinkGhost, OrangeGhost
@@ -55,6 +56,8 @@ class Level:
             is eaten.
     """
 
+    play_mode = None
+
     def __init__(self, config: dict, level_num: int):
         """Build the maze, gums, player, and ghosts for a level.
 
@@ -93,7 +96,8 @@ class Level:
                              self.player_speed, config["cell_size"],
                              respawn=pygame.Vector2(config["width"] // 2,
                                                     config["height"] // 2))
-        self.play_mode = config["difficulty"]
+        if not Level.play_mode:
+            Level.play_mode = config["difficulty"]
 
         # ghosts
         self.ghosts = self._create_ghosts(self.ghosts_speed,
@@ -134,7 +138,7 @@ class Level:
         except Exception as e:
             print("Error generating maze:", e)
             pygame.quit()
-            exit(1)
+            sys.exit(1)
 
         return maze_obj.maze
 
@@ -220,7 +224,7 @@ class Level:
         """
         current = time.perf_counter()
 
-        if current - self.frightened_timer >= 8:
+        if current - (self.frightened_timer + self.time_paused) >= 8:
             self.change_ghosts_mode("chase")
 
     def check_supergums(self) -> None:

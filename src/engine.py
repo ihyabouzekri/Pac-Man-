@@ -52,7 +52,7 @@ class Engine:
             print(f"Error occured while loading the image."
                   f"{e}")
             pygame.quit()
-            exit(1)
+            sys.exit(1)
 
     def lunch_new_level(self, level_num: int) -> None:
         """Create a new level and refresh the player and ghost references.
@@ -106,7 +106,7 @@ class Engine:
 
         # colision with ghosts (only if the mode is not cheat)
         # for cheat mode
-        if self.level.play_mode == "normal" and self.player.touchable:
+        if Level.play_mode == "normal" and self.player.touchable:
             self._check_ghosts_colision()
 
     # player timer + ghosts timer
@@ -219,7 +219,7 @@ class Engine:
             "lives": Player.lives,
             "time": self.level.level_time - self.level.passed_time,
             "score": Player.score,
-            "mode": self.level.play_mode,
+            "mode": Level.play_mode,
             "grid": self.level.grid
         }
 
@@ -235,10 +235,10 @@ class Engine:
         """Toggle the level's play mode between ``"normal"``
             and ``"cheat"``.
         """
-        if self.level.play_mode == "normal":
-            self.level.play_mode = "cheat"
+        if Level.play_mode == "normal":
+            Level.play_mode = "cheat"
         else:
-            self.level.play_mode = "normal"
+            Level.play_mode = "normal"
 
     def process_keydown(self, event: pygame.event.Event) -> None:
         """Handle a key press during the game.
