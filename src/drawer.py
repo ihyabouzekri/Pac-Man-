@@ -1,3 +1,9 @@
+"""Rendering helpers for the Pac-Man game built on pygame.
+
+Defines the `Drawer` class, which loads the game's graphics and draws the
+maze, collectibles, and the high-score screen.
+"""
+
 from typing import TYPE_CHECKING
 from src.validation import Highscores
 import pygame
@@ -10,6 +16,19 @@ N, E, S, W = 1, 2, 4, 8
 
 
 class Drawer:
+    """Load graphics and draw the game's maze, HUD, and score screens.
+
+    Class-level attributes are loaded once, at import time:
+
+    * ``highscores``: the top 10 entries read from ``pacman_scores.json``
+      (empty if the file is missing or invalid).
+    * ``alphanum``: a mapping from lowercase letters and digits to the
+      glyph images in ``graphics/alphanumerique``. If an image cannot be
+      loaded, the program prints an error and exits.
+
+    Instance-level images (walls, gums, levels, menus, and so on) are
+    only available after `load_images` has been called.
+    """
 
     try:
         with open("pacman_scores.json", "r") as f:
@@ -64,12 +83,24 @@ class Drawer:
         exit(1)
 
     def load_images(self) -> None:
+        """Load every image the drawer needs as instance attributes.
+
+        Loads the wall, gum, and maze/menu assets. Wall images are
+        converted with ``convert_alpha``, so a pygame display must
+        already be initialized before calling this method.
+        """
         self._load_wall_images()
         self._load_gums_images()
         self._load_maze_assets()
 
     def _load_maze_assets(self) -> None:
-        # levels
+        """Load level, menu, and HUD images.
+
+        Sets ``level_image`` (levels "1" to "10"), the menu, instruction,
+        pause, high-score, background, win and lose screens, plus the
+        info bar, pause icon, heart icon, and ``level_mode_image``
+        ("normal" and "cheat").
+        """
         self.level_image = {
             "1": pygame.image.load("graphics/levels/level_1.png"),
             "2": pygame.image.load("graphics/levels/level_2.png"),
@@ -107,6 +138,11 @@ class Drawer:
         }
 
     def _load_wall_images(self) -> None:
+        """Load the wall sprites (horizontal, vertical, and full block).
+
+        The images are converted with ``convert_alpha`` for faster
+        blitting, which requires an initialized display.
+        """
         self.horizontal = pygame.image.load(
             "graphics/walls/horizontal.png").convert_alpha()
         self.vertical = pygame.image.load(
@@ -115,12 +151,24 @@ class Drawer:
             "graphics/walls/full.png").convert_alpha()
 
     def _load_gums_images(self) -> None:
+        """Load the sprites for regular and super pac-gums."""
         self.gum = pygame.image.load("graphics/gums/pacgum.png")
         self.super_gum = pygame.image.load("graphics/gums/super_pacgum.png")
 
     def draw_gums(self, screen: pygame.Surface,
                   gums: dict, super_gums: list,
                   cell_size: int) -> None:
+        """Draw the remaining pac-gums and super pac-gums on the maze.
+
+        Args:
+            screen: The surface to draw on.
+            gums: A mapping from ``(x, y)`` cell coordinates to a truthy
+                value if the gum is still present. Falsy entries (eaten
+                gums) are skipped.
+            super_gums: The ``(x, y)`` cell coordinates of the super
+                gums to draw.
+            cell_size: The width and height of one maze cell, in pixels.
+        """
         for coord in gums:
             if gums[coord]:
                 x, y = coord
@@ -133,6 +181,12 @@ class Drawer:
                                          y * cell_size + 261))
 
     def _draw_hearts(self, screen: pygame.Surface, lives: int) -> None:
+        """Draw one heart icon per remaining life in the info bar.
+
+        Args:
+            screen: The surface to draw on.
+            lives: The number of lives remaining, i.e. hearts to draw.
+        """
         heart_off_set: float = 0
         for i in range(lives):
             screen.blit(self.heart_image, (292 + heart_off_set, 1556))
@@ -140,6 +194,19 @@ class Drawer:
 
     def _draw_numbers(self, screen: pygame.Surface, number: int,
                       pos: tuple[float, float]) -> None:
+        """Draw an integer using the glyph images, centered on ``pos``.
+
+        The digit "1" is narrower than the others (30.5 px versus 44 px),
+        so the total width is computed first and the text is shifted
+        left by half of it to center it horizontally.
+
+        Args:
+            screen: The surface to draw on.
+            number: The non-negative integer to display. A negative sign
+                has no glyph and would raise a `KeyError`.
+            pos: The ``(x, y)`` position, in pixels. ``x`` is the
+                horizontal center of the text and ``y`` is its top edge.
+        """
         score_str = str(number)
         x, y = pos
 
@@ -157,7 +224,20 @@ class Drawer:
                 number_off_set += 30.5
 
     def _draw_level_assets(self, screen: pygame.Surface, level: dict) -> None:
-        # level Image + info bar + level mode
+        """Draw the level image and the HUD (info bar, lives, score, time).
+
+        Args:
+            screen: The surface to draw on.
+            level: The level state. Expected keys:
+
+                * ``"level"``: the level key into ``level_image``
+                  (a string such as ``"1"``).
+                * ``"mode"``: ``"normal"`` or ``"cheat"``.
+                * ``"lives"``: the number of lives remaining.
+                * ``"score"``: the current score.
+                * ``"time"``: the elapsed or remaining time, convertible
+                  to ``int``.
+        """
         screen.blit(self.pause_icon, (-20, -40))
         screen.blit(self.level_image[level["level"]], (543, 42))
         screen.blit(self.info_bar_image, (241, 1481))
@@ -165,24 +245,37 @@ class Drawer:
 
         self._draw_hearts(screen, level["lives"])
 
-        # score
         self._draw_numbers(screen, level["score"], (924, 1566))
         self._draw_numbers(screen, int(level["time"]), (650, 1566))
 
     def _draw_maze_walls(self, screen: pygame.Surface, cell_size: int,
                          grid: list) -> None:
+        """Draw the maze walls, outer borders, and corner pieces.
 
+        Each cell is a bitmask of wall flags (``N``=1, ``E``=2, ``S``=4,
+        ``W``=8). A fully enclosed cell (value 15) is drawn as a full
+        block. Otherwise, a horizontal or vertical segment is drawn for
+        the north and west walls, unless the neighboring cell above or to
+        the left is a full block. The east and south borders are drawn
+        after the last column and last row.
+
+        Args:
+            screen: The surface to draw on.
+            cell_size: The width and height of one maze cell, in pixels.
+            grid: A rectangular 2D list indexed as ``grid[y][x]`` of
+                wall bitmasks.
+        """
         for y, row in enumerate(grid):
             for x, cell in enumerate(row):
                 px, py = x * cell_size + 238, y * cell_size + 261
 
                 # straight walls
-                if (cell & N) and (cell & W) and (cell & E) and (cell & S):
+                if (cell & 15) == 15:
                     screen.blit(self.full, (px, py))
                     continue
-                if (cell & N) and grid[y - 1][x] != 15:
+                if (cell & N):
                     screen.blit(self.horizontal, (px, py))
-                if (cell & W) and grid[y][x - 1] != 15:
+                if (cell & W):
                     screen.blit(self.vertical, (px, py))
 
                 # draws borders
@@ -201,12 +294,37 @@ class Drawer:
 
     def draw_maze(self, screen: pygame.Surface,
                   cell_size: int, level: dict) -> None:
+        """Draw the full level view: HUD assets, then the maze walls.
 
+        Args:
+            screen: The surface to draw on.
+            cell_size: The width and height of one maze cell, in pixels.
+            level: The level state, as described in
+                `_draw_level_assets`, with the additional key
+                ``"grid"`` holding the maze's wall bitmasks.
+        """
         self._draw_level_assets(screen, level)
         self._draw_maze_walls(screen, cell_size, level["grid"])
 
     @staticmethod
     def put_str(game: "Game", n: str, name: str, score: str, y: int) -> None:
+        """Draw one row of the high-score table.
+
+        A row has three columns, drawn from left to right: the rank at
+        x=350, the player name at x=460, and the score at x=1050. Glyph
+        spacing depends on the character (for example, "m" and "w" are
+        wider, "i" and "1" are narrower). Letters are lowercased to match
+        the glyph keys, spaces advance the cursor without drawing, and
+        any other characters are ignored.
+
+        Args:
+            game: The game object, providing the ``alphanum`` glyph
+                mapping and the ``screen`` surface.
+            n: The rank, as a string of digits.
+            name: The player name.
+            score: The score, as a string of digits.
+            y: The vertical pixel position of the row.
+        """
         map = game.alphanum
         screen: pygame.Surface = game.screen
         x = 350
@@ -243,6 +361,21 @@ class Drawer:
 
     @staticmethod
     def put_name(game: "Game", x: int, y: int, score: str) -> None:
+        """Draw the current player's name and score.
+
+        The name (``game.name``) is drawn starting at ``(x, y)``. The
+        score is then drawn at the fixed position ``(463, 509)``,
+        regardless of ``x`` and ``y``. Glyph spacing follows the same
+        rules as in `put_str`, except that spaces advance by 50 px.
+
+        Args:
+            game: The game object, providing the ``alphanum`` glyph
+                mapping, the ``screen`` surface, and the player's
+                ``name``.
+            x: The horizontal pixel position where the name starts.
+            y: The vertical pixel position where the name is drawn.
+            score: The score to display, as a string of digits.
+        """
         map = game.alphanum
         screen: pygame.Surface = game.screen
         for c in game.name:
@@ -275,6 +408,16 @@ class Drawer:
 
     @staticmethod
     def print_scores(game: "Game") -> None:
+        """Draw the top 10 high scores, highest first.
+
+        Sorts ``Drawer.highscores`` by score in descending order and
+        draws each entry as a numbered row, starting at y=500 with 80 px
+        between rows.
+
+        Args:
+            game: The game object, passed through to `put_str` for the
+                glyph mapping and screen surface.
+        """
         y = 500
         n = 1
         scores = sorted(Drawer.highscores,

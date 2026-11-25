@@ -1,10 +1,30 @@
+"""Maze pathfinding on a grid of wall-encoded cells using BFS."""
 from collections import deque
 
+# A grid of cells; each cell is a bitmask of walls (see `create_graph`).
 Grid = list[list[int]]
+# A cell coordinate as (x, y).
 Cell = tuple[int, int]
 
 
 def create_graph(grid: Grid) -> dict[Cell, list[Cell]]:
+    """Build an adjacency list from a grid of wall bitmasks.
+
+    Each cell value encodes which walls are present using bit flags:
+
+    * ``1``: wall on the top (north) side
+    * ``2``: wall on the right (east) side
+    * ``4``: wall on the bottom (south) side
+    * ``8``: wall on the left (west) side
+
+    Args:
+        grid: A rectangular 2D list indexed as ``grid[y][x]``, where each
+            value is a bitmask of the walls surrounding that cell.
+
+    Returns:
+        A dictionary mapping each ``(x, y)`` cell to the list of
+        reachable adjacent cells, in the order north, east, south, west.
+    """
     h = len(grid)
     w = len(grid[0])
     graph: dict[Cell, list[Cell]] = {}
@@ -25,6 +45,20 @@ def create_graph(grid: Grid) -> dict[Cell, list[Cell]]:
 
 def pathfinding(grid: Grid, start: Cell, end: Cell,
                 ) -> list[Cell]:
+    """Find a shortest path between two cells using breadth-first search.
+
+    Args:
+        grid: A rectangular 2D list indexed as ``grid[y][x]``, where each
+            value is a bitmask of walls (see `create_graph`).
+        start: The ``(x, y)`` coordinates of the starting cell.
+        end: The ``(x, y)`` coordinates of the destination cell.
+
+    Returns:
+        The ordered list of cells to traverse from ``start`` to ``end``,
+        excluding ``start`` itself and including ``end``. Returns an
+        empty list if no path exists. If ``start == end``, the result is
+        also an empty list.
+    """
     graph = create_graph(grid)
     queue: deque[Cell] = deque([start])
     parents: dict[Cell, Cell | None] = {start: None}
