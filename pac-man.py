@@ -1,3 +1,10 @@
+"""Entry point of the Pac-Man game.
+
+Run it with ``python3 pac-man.py config.json``. It checks that pygame is
+installed, creates the `Game`, and runs the main loop: event handling,
+drawing, and frame-rate limiting.
+"""
+
 try:
     import pygame
 except ImportError:
@@ -9,6 +16,24 @@ from src.game import Game
 
 
 def main() -> None:
+    """Run the main loop of the game until the window is closed.
+
+    Each iteration of the loop does the following:
+
+    * Closing the window saves the top 10 high scores to
+      ``pacman_scores.json`` and ends the loop.
+    * A mouse click is passed to `Game.check_click`.
+    * In the ``"GAME"`` state, key presses are passed to the engine
+      (arrow keys change direction, ``C`` toggles cheat mode).
+    * In the ``"WIN"`` and ``"LOSE"`` states, key presses edit the
+      player's name: backspace deletes a character, and letters, digits
+      and spaces are appended up to 10 characters.
+    * The current state is drawn, the display is updated, and the frame
+      rate is capped at 60 FPS.
+
+    The `Game` is created from the configuration file given on the
+    command line (``sys.argv[1]``).
+    """
     game = Game()
 
     while True:

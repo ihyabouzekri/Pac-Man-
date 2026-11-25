@@ -1,3 +1,10 @@
+"""Entry point logic for the Pac-Man game: configuration and main window.
+
+Provides `get_config`, which reads and validates the JSON configuration
+file, and the `Game` class, which owns the window, the menu state
+machine, click handling, and the per-frame drawing of each screen.
+"""
+
 import json
 import pygame
 import sys
@@ -11,16 +18,50 @@ from pydantic import ValidationError
 
 
 def get_config(config: str) -> dict:
+    """Load and validate the game configuration from a JSON file.
+
+    The file may contain comments (it is parsed with ``commentjson``)
+    and must not contain duplicate keys. The program exits if the
+    command line does not have exactly one argument, if the path does
+    not end in ``.json``, or if the file cannot be opened. If the file
+    is invalid (bad syntax, duplicate keys, or failed validation), an
+    error is printed and the default configuration is returned instead.
+
+    Args:
+        config: The path to the JSON configuration file.
+
+    Returns:
+        The configuration as a dictionary. When the file is invalid, the
+        default ``{"difficulty": "normal", "seed": 42}``.
+
+    Raises:
+        SystemExit: If the usage is wrong, the extension is not
+            ``.json``, or the file cannot be read.
+    """
     if len(sys.argv) != 2:
         print("Usage: python3 pac-man.py config.json")
         exit(1)
 
-    config_path = pathlib.Path(config)
+    config_path = pathlib.Path(config[1])
     if config_path.suffix != ".json":
         print("Config file must be a JSON file")
         exit(1)
 
     def reject_duplicates(pairs: dict) -> dict:
+        """Build a dictionary from key/value pairs, rejecting duplicates.
+
+        Used as the ``object_pairs_hook`` when parsing the JSON file.
+
+        Args:
+            pairs: The ``(key, value)`` pairs of one JSON object, in
+                file order.
+
+        Returns:
+            A dictionary built from the pairs.
+
+        Raises:
+            ValueError: If a key appears more than once.
+        """
         result = {}
         for key, value in pairs:
             if key in result:
@@ -29,13 +70,13 @@ def get_config(config: str) -> dict:
         return result
 
     try:
-        with open(config, "r") as f:
+        with open(config[1], "r") as f:
             content = commentjson.load(f, object_pairs_hook=reject_duplicates)
         ConfigValidator(**content)
         return dict(content)
 
     except OSError:
-        print(f"Error :Config file not found: {config}")
+        print(f"Error: Config file not found: {config[1]}")
         exit(1)
 
     except ValidationError as e:
@@ -64,10 +105,37 @@ def get_config(config: str) -> dict:
 
 
 class Game():
+    """The main game window and its screen state machine.
+
+    The game is always in one of these states, stored in ``state``:
+    ``"MENU"``, ``"GAME"``, ``"PAUSE"``, ``"SCORES"``, ``"INSTR"``,
+    ``"WIN"`` or ``"LOSE"``. `draw_state` draws the current state each
+    frame and `check_click` handles mouse clicks to move between states.
+
+    Attributes:
+        config: The validated game configuration.
+        screen: The pygame window surface.
+        clock: The pygame clock, used to limit the frame rate.
+        state: The current state of the game (see above).
+        name: The player name being entered on the win/lose screens.
+        score: The final score of the last finished game.
+        scores: A list of scores (currently unused).
+        engine: The `Engine` that runs the levels.
+        alphanum: The glyph images used to draw text and numbers.
+        levels: An iterator over the level numbers 1 to 10.
+    """
 
     def __init__(self, width: int = 1600, height: int = 1700) -> None:
+        """Read the configuration, open the window, and build the engine.
 
-        self.config = get_config(sys.argv[1])
+        The configuration file path is taken from ``sys.argv[1]``.
+
+        Args:
+            width: The window width, in pixels.
+            height: The window height, in pixels.
+        """
+
+        self.config = get_config(sys.argv)
         pygame.init()
         pygame.display.set_caption("Our PacMan :D")
         self.screen: pygame.Surface = pygame.display.set_mode((width, height))
@@ -83,9 +151,34 @@ class Game():
     @staticmethod
     def is_clicked(mx: int, my: int, bx: int, by: int, bw: int, bh: int
                    ) -> bool:
+        """Check whether a point lies inside a rectangular button.
+
+        The edges of the rectangle are inclusive.
+
+        Args:
+            mx: The x coordinate of the point (usually the mouse).
+            my: The y coordinate of the point.
+            bx: The x coordinate of the button's top-left corner.
+            by: The y coordinate of the button's top-left corner.
+            bw: The width of the button.
+            bh: The height of the button.
+
+        Returns:
+            True if the point is inside the button, False otherwise.
+        """
         return bx <= mx <= bx + bw and by <= my <= by + bh
 
     def reset_game(self, state: str) -> None:
+        """End the current run and switch to a new state.
+
+        Saves the player's score in ``self.score``, then resets the
+        player's score and lives and restarts the level sequence from
+        level 1.
+
+        Args:
+            state: The state to switch to, such as ``"MENU"``,
+                ``"WIN"`` or ``"LOSE"``.
+        """
         self.state = state
         self.score = Player.score
         Player.score = 0
@@ -93,6 +186,15 @@ class Game():
         self.levels = iter([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
 
     def draw_state(self) -> None:
+        """Draw the current state for one frame.
+
+        Clears the screen, then draws the screen matching ``state``. In
+        the ``"GAME"`` state this also advances the game by one frame.
+        The engine signals the end of a level with `SystemExit`, which
+        loads the next level (or switches to ``"WIN"`` after the last
+        one), and the end of the game with `ValueError`, which switches
+        to ``"LOSE"``.
+        """
         engine = self.engine
         self.screen.blit(engine.drawer.black_bg)
 
@@ -133,6 +235,27 @@ class Game():
             engine.drawer.put_name(self, 186, 768, str(self.score))
 
     def check_click(self, pos: tuple) -> None:
+        """Handle a mouse click according to the current state.
+
+        Each state has its own clickable buttons:
+
+        * ``"MENU"``: start the game, open the scores, open the
+          instructions, or quit (saving the top 10 scores to
+          ``pacman_scores.json`` first).
+        * ``"SCORES"`` and ``"INSTR"``: go back to the menu.
+        * ``"GAME"``: the pause icon pauses the game.
+        * ``"PAUSE"``: resume the game or return to the menu.
+        * ``"WIN"`` and ``"LOSE"``: confirm the name (at least 3
+          characters), save the score, and return to the menu.
+
+        Clicks outside of any button are ignored.
+
+        Args:
+            pos: The ``(x, y)`` position of the click, in pixels.
+
+        Raises:
+            SystemExit: If the quit button is clicked.
+        """
         mx, my = pos
 
         if self.state == "MENU":
