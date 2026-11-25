@@ -397,7 +397,7 @@ class Drawer:
                     x += 45
             elif c == " ":
                 x += 50
-        x, y = 463, 509
+        x, y = 463, 504
         for c in score:
             screen.blit(map[c], (x, y))
             if c == '1':
