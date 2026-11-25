@@ -300,7 +300,7 @@ flowchart TD
 
 We followed a structured approach and kept evidence of it in a dedicated directory:
 
-**[`project_management/`](project_management/)**
+**[`project_management/`](./project%20management/)**
 
 It contains (among others):
 
