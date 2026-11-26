@@ -86,7 +86,7 @@ class Ghost:
         self.path: list[Cell] = []
         self.frightened_timer = 0.0
         try:
-            self.image = pygame.image.load( FILE + image)
+            self.image = pygame.image.load(FILE + image)
         except OSError as e:
             print(f"Error occured while loading the image."
                   f"{e}")
@@ -105,10 +105,10 @@ class Ghost:
 
         # shared images
         try:
-            self.frightened_image = pygame.image.load( FILE +
-                "graphics/ghosts/frightened_ghost.png")
-            self.eaten_image = pygame.image.load( FILE +
-                "graphics/ghosts/eaten_ghost.png")
+            self.frightened_image = pygame.image.load(
+                FILE + "graphics/ghosts/frightened_ghost.png")
+            self.eaten_image = pygame.image.load(
+                FILE + "graphics/ghosts/eaten_ghost.png")
         except OSError as e:
             print(f"Error occured while loading the image."
                   f"{e}")

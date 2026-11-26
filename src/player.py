@@ -12,6 +12,8 @@ from pygame import Vector2
 
 FILE = str(Path(__file__).parents[1]) + "/"
 # cell_size is only used to convert pixels/sec into cells/frame and for drawing
+
+
 class Player:
     """The player-controlled Pac-Man.
 
@@ -96,20 +98,20 @@ class Player:
         self.respawn_timer = 0.0
 
         try:
-            self.pac_left_down = pygame.image.load( FILE +
-                "graphics/pac_man/pac_left_down.png")
-            self.pac_right_down = pygame.image.load( FILE +
-                "graphics/pac_man/pac_right_down.png")
-            self.pac_left = pygame.image.load( FILE +
-                "graphics/pac_man/pac_left.png")
-            self.pac_right = pygame.image.load( FILE +
-                "graphics/pac_man/pac_right.png")
-            self.pac_right_up = pygame.image.load( FILE +
-                "graphics/pac_man/pac_right_up.png")
-            self.pac_left_up = pygame.image.load( FILE +
-                "graphics/pac_man/pac_left_up.png")
-            self.pac_back = pygame.image.load( FILE +
-                "graphics/pac_man/pac_back.png")
+            self.pac_left_down = pygame.image.load(
+                FILE + "graphics/pac_man/pac_left_down.png")
+            self.pac_right_down = pygame.image.load(
+                FILE + "graphics/pac_man/pac_right_down.png")
+            self.pac_left = pygame.image.load(
+                FILE + "graphics/pac_man/pac_left.png")
+            self.pac_right = pygame.image.load(
+                FILE + "graphics/pac_man/pac_right.png")
+            self.pac_right_up = pygame.image.load(
+                FILE + "graphics/pac_man/pac_right_up.png")
+            self.pac_left_up = pygame.image.load(
+                FILE + "graphics/pac_man/pac_left_up.png")
+            self.pac_back = pygame.image.load(
+                FILE + "graphics/pac_man/pac_back.png")
         except OSError as e:
             print(f"Error occured while loading the image."
                   f"{e}")

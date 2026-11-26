@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 N, E, S, W = 1, 2, 4, 8
 FILE = str(Path(__file__).parents[1]) + "/"
 
+
 class Drawer:
     """Load graphics and draw the game's maze, HUD, and score screens.
 
@@ -109,39 +110,46 @@ class Drawer:
         ("normal" and "cheat").
         """
         self.level_image = {
-            "1": pygame.image.load( FILE +"graphics/levels/level_1.png"),
-            "2": pygame.image.load( FILE +"graphics/levels/level_2.png"),
-            "3": pygame.image.load( FILE +"graphics/levels/level_3.png"),
-            "4": pygame.image.load( FILE +"graphics/levels/level_4.png"),
-            "5": pygame.image.load( FILE +"graphics/levels/level_5.png"),
-            "6": pygame.image.load( FILE +"graphics/levels/level_6.png"),
-            "7": pygame.image.load( FILE +"graphics/levels/level_7.png"),
-            "8": pygame.image.load( FILE +"graphics/levels/level_8.png"),
-            "9": pygame.image.load( FILE +"graphics/levels/level_9.png"),
-            "10": pygame.image.load( FILE +"graphics/levels/level_10.png")
+            "1": pygame.image.load(FILE + "graphics/levels/level_1.png"),
+            "2": pygame.image.load(FILE + "graphics/levels/level_2.png"),
+            "3": pygame.image.load(FILE + "graphics/levels/level_3.png"),
+            "4": pygame.image.load(FILE + "graphics/levels/level_4.png"),
+            "5": pygame.image.load(FILE + "graphics/levels/level_5.png"),
+            "6": pygame.image.load(FILE + "graphics/levels/level_6.png"),
+            "7": pygame.image.load(FILE + "graphics/levels/level_7.png"),
+            "8": pygame.image.load(FILE + "graphics/levels/level_8.png"),
+            "9": pygame.image.load(FILE + "graphics/levels/level_9.png"),
+            "10": pygame.image.load(FILE + "graphics/levels/level_10.png")
         }
 
         # menu, pause ...
-        self.menu = pygame.image.load( FILE +"graphics/other_assets/game_menu.png")
-        self.instr = pygame.image.load( FILE +
-            "graphics/other_assets/instructions.png")
-        self.pause = pygame.image.load( FILE +"graphics/other_assets/pause.png")
-        self.hscores = pygame.image.load( FILE +
-            "graphics/other_assets/high_scores.png")
-        self.black_bg = pygame.image.load( FILE +"graphics/other_assets/black_bg.png")
-        self.win = pygame.image.load( FILE +"graphics/other_assets/you_win.png")
-        self.lose = pygame.image.load( FILE +"graphics/other_assets/you_lose.png")
+        self.menu = pygame.image.load(
+            FILE + "graphics/other_assets/game_menu.png")
+        self.instr = pygame.image.load(
+            FILE + "graphics/other_assets/instructions.png")
+        self.pause = pygame.image.load(
+            FILE + "graphics/other_assets/pause.png")
+        self.hscores = pygame.image.load(
+            FILE + "graphics/other_assets/high_scores.png")
+        self.black_bg = pygame.image.load(
+            FILE + "graphics/other_assets/black_bg.png")
+        self.win = pygame.image.load(
+            FILE + "graphics/other_assets/you_win.png")
+        self.lose = pygame.image.load(
+            FILE + "graphics/other_assets/you_lose.png")
 
         # other assets
-        self.info_bar_image = pygame.image.load( FILE +
-            "graphics/other_assets/info_bar.png")
-        self.pause_icon = pygame.image.load( FILE +
-            "graphics/other_assets/pause_icon.png")
-        self.heart_image = pygame.image.load( FILE +"graphics/other_assets/heart.png")
+        self.info_bar_image = pygame.image.load(
+            FILE + "graphics/other_assets/info_bar.png")
+        self.pause_icon = pygame.image.load(
+            FILE + "graphics/other_assets/pause_icon.png")
+        self.heart_image = pygame.image.load(
+            FILE + "graphics/other_assets/heart.png")
         self.level_mode_image = {
-            "normal": pygame.image.load( FILE +
-                "graphics/other_assets/mode_normal.png"),
-            "cheat": pygame.image.load( FILE +"graphics/other_assets/mode_cheat.png")
+            "normal": pygame.image.load(
+                FILE + "graphics/other_assets/mode_normal.png"),
+            "cheat": pygame.image.load(
+                FILE + "graphics/other_assets/mode_cheat.png")
         }
 
     def _load_wall_images(self) -> None:
@@ -150,17 +158,19 @@ class Drawer:
         The images are converted with ``convert_alpha`` for faster
         blitting, which requires an initialized display.
         """
-        self.horizontal = pygame.image.load( FILE +
-            "graphics/walls/horizontal.png").convert_alpha()
-        self.vertical = pygame.image.load( FILE +
-            "graphics/walls/vertical.png").convert_alpha()
-        self.full = pygame.image.load( FILE +
-            "graphics/walls/full.png").convert_alpha()
+        self.horizontal = pygame.image.load(
+            FILE + "graphics/walls/horizontal.png").convert_alpha()
+        self.vertical = pygame.image.load(
+            FILE + "graphics/walls/vertical.png").convert_alpha()
+        self.full = pygame.image.load(
+            FILE + "graphics/walls/full.png").convert_alpha()
 
     def _load_gums_images(self) -> None:
         """Load the sprites for regular and super pac-gums."""
-        self.gum = pygame.image.load( FILE +"graphics/gums/pacgum.png")
-        self.super_gum = pygame.image.load( FILE +"graphics/gums/super_pacgum.png")
+        self.gum = pygame.image.load(
+            FILE + "graphics/gums/pacgum.png")
+        self.super_gum = pygame.image.load(
+            FILE + "graphics/gums/super_pacgum.png")
 
     def draw_gums(self, screen: pygame.Surface,
                   gums: dict, super_gums: list,

@@ -193,7 +193,6 @@ class Level:
         player_cell = (int(self.player.cell.x), int(self.player.cell.y))
         player_pos = self.player.player_pos()
 
-
         if gums[player_cell]:
             if math.dist(player_pos, player_cell) <= 0.3:
                 gums[player_cell] = False
@@ -251,7 +250,7 @@ class Level:
 
                 # start a timer for frightened mode, so we can change the
                 # ghosts mode back to chase after 8 seconds
-                self.frightened_timer = time.perf_counter()
+                self.frightened_timer = int(time.perf_counter())
                 for ghost in self.ghosts:
                     ghost.frightened_timer = self.frightened_timer
 
