@@ -175,13 +175,20 @@ class Engine:
         self.level.pause_start_time = int(time.perf_counter())
 
     def calculate_paused_time(self) -> None:
-        """Add the time spent paused to the level's total paused time.
+        """Add the time spent paused to the level's frightened timer.
 
         This keeps the level timer from counting time spent in the pause
         menu. It must be called after `save_pause_time`.
         """
         paused_time = int(time.perf_counter()) - self.level.pause_start_time
-        self.level.time_paused += paused_time
+
+        # update timers after pause
+        self.level.frightened_timer += paused_time
+
+        for ghost in self.ghosts:
+            ghost.frightened_timer += paused_time
+
+        self.player.respawn_timer += paused_time
 
     # check level if finished or if the time is over
     def _check_level_state(self) -> None:
@@ -198,8 +205,7 @@ class Engine:
             sys.exit()
 
         now = time.perf_counter()
-        level.passed_time = int(
-            now - level.level_start_time - level.time_paused)
+        level.passed_time = int(now - level.level_start_time)
 
         if level.level_time - level.passed_time <= 0:
             raise ValueError("GAME OVER")

@@ -7,6 +7,7 @@ modes, and the level timer.
 
 import random
 import time
+import math
 import sys
 import pygame
 from src.player import Player
@@ -48,7 +49,6 @@ class Level:
         level_start_time: The `time.perf_counter` value when the level
             started.
         passed_time: The seconds elapsed, excluding paused time.
-        time_paused: The total seconds spent paused.
         pause_start_time: The `time.perf_counter` value (as an int) when
             the current pause began.
         frightened_timer: The `time.perf_counter` value when the last
@@ -108,9 +108,9 @@ class Level:
         self.level_time = 110
         self.level_start_time = time.perf_counter()
         self.passed_time = 0
+        self.frightened_timer = 0
 
         # pause time
-        self.time_paused = 0
         self.pause_start_time = 0
 
     def _create_maze(self) -> list[list[int]]:
@@ -190,12 +190,15 @@ class Level:
             KeyError: If the player's cell is outside the grid.
         """
         gums = self.pacgums
-        player = (int(self.player.cell.x), int(self.player.cell.y))
+        player_cell = (int(self.player.cell.x), int(self.player.cell.y))
+        player_pos = self.player.player_pos()
 
-        if gums[player]:
-            gums[player] = False
-            self.eaten_gums += 1
-            Player.score += 1
+
+        if gums[player_cell]:
+            if math.dist(player_pos, player_cell) <= 0.3:
+                gums[player_cell] = False
+                self.eaten_gums += 1
+                Player.score += 1
 
     # ghost mode change methods
     def change_ghosts_mode(self, mode: str) -> None:
@@ -224,7 +227,7 @@ class Level:
         """
         current = time.perf_counter()
 
-        if current - (self.frightened_timer + self.time_paused) >= 8:
+        if current - self.frightened_timer >= 8:
             self.change_ghosts_mode("chase")
 
     def check_supergums(self) -> None:
@@ -234,11 +237,11 @@ class Level:
         the score, all ghosts become ``"frightened"``, and the
         frightened timer is started on the level and on each ghost.
         """
-        player = (int(self.player.cell.x), int(self.player.cell.y))
+        player_pos = self.player.player_pos()
         super_gums = self.super_pacgums
 
         for index, gum in enumerate(super_gums):
-            if player == gum:
+            if math.dist(player_pos, gum) <= 0.3:
                 super_gums.pop(index)
                 Player.score += 5
 
