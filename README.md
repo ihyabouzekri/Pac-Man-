@@ -263,12 +263,12 @@ With `"difficulty": "cheat"` the ghost collision check that takes a life is skip
 | Module          | Responsibility                                                                                                                                                              |
 |-----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `pac-man.py`   | Entry point. Creates `Game` and runs the pygame event loop: window close, mouse clicks, arrow keys, 'c' key, name typing. Calls `game.draw_state()` every frame (60 FPS). Saves the highscores when the window is closed. |
-| `game.py`       | `Game` class. Application state machine, mouse-click handling on the buttons, config loading (`get_config`), level sequence, score hand-off, name entry for the highscore. Owns the `Engine`. |
+| `game.py`       | `Game` class. Application state machine, mouse-click handling on the buttons, config loading (`ConfigLoader` class. `get_config`), level sequence, score hand-off, name entry for the highscore. Owns the `Engine`. |
 | `engine.py`     | `Engine` class. Fixes the maze size (17 × 17) and cell size (65 px), creates the `Drawer`, starts each `Level`, moves the player and ghosts every frame, runs the collision checks, detects the end of a level, tracks pause time and draws the game elements. |
 | `levels.py`     | `Level` class. Builds one level: ghost speed from the level number, maze from the `mazegenerator` package, pacgums and super-pacgums, the `Player` and the 4 ghosts. Handles pacgum / super-pacgum / ghost collisions, the 8 s frightened timer and the 110 s level timer. |
 | `player.py`     | `Player` class. Smooth movement between cells, buffered direction, wall checks, respawn in the middle. `score` and `lives` are class attributes shared with `Game` and `Engine`. |
 | `ghosts.py`     | `Ghost` base class (modes, path, movement, drawing) and `RedGhost`, `PinkGhost`, `BlueGhost`, `OrangeGhost`, each with its own corner and chase target.                       |
-| `bfs.py`        | `pathfinding(grid, start, goal)`: shortest path through the maze corridors, used by the ghosts.                                                                             |
+| `bfs.py`        | `Bfs` class. `pathfinding(grid, start, goal)`: shortest path through the maze corridors, used by the ghosts.                                                                             |
 | `drawer.py`     | `Drawer` class. Loads the images from `graphics/`, draws the menus, maze, pacgums, highscores and the name-entry screen. Holds the highscore list.                       |
 | `validation.py` | `ConfigValidator` (pydantic model for the config file) and the validator of the highscore list (name of 3 to 10 characters, non-negative integer score).                      |
 
