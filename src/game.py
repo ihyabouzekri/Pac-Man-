@@ -145,7 +145,6 @@ class Game():
         pygame.init()
         pygame.display.set_caption("Our PacMan :D")
         self.screen: pygame.Surface = pygame.display.set_mode((width, height))
-        self.clock = pygame.time.Clock()
         self.state = "MENU"
         self.name = ""
         self.score = 0
@@ -153,6 +152,7 @@ class Game():
         self.engine = Engine(self.config, self.screen)
         self.alphanum = Drawer.alphanum
         self.levels = iter([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        self.clock = pygame.time.Clock()
 
     @staticmethod
     def is_clicked(mx: int, my: int, bx: int, by: int, bw: int, bh: int

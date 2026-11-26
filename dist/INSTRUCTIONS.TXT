@@ -1,0 +1,46 @@
+PAC-MAN - QUICK INSTRUCTIONS
+============================
+
+HOW TO RUN
+----------
+  ./pacman config.json        (Linux / macOS)
+
+CONTROLS
+--------
+  Arrow keys or WASD   Move Pac-Man
+  C                    Toggle cheat mode (for reviewers)
+
+CHEAT MODE (when active)
+------------------------
+  Invincibility: ghosts can't eat you
+
+MENU OPTIONS
+------------
+  Start Game        Begin a new game
+  View Highscores   Show the top 10 scores
+  Instructions      Show controls and rules
+  Exit              Close the game
+
+RULES
+-----
+  - Eat all pacgums to finish a level.
+  - Super-pacgums (big dots in the corners) make ghosts edible for a short time.
+  - Touching a ghost costs one life. You start with 3 lives.
+  - Each level has a time limit (110 seconds).
+  - Your score and lives carry over between levels.
+  - When the game ends, enter your name (max 10 characters, letters,
+    digits and spaces) to save your score.
+
+CONFIGURATION
+-------------
+The game takes exactly one argument: a JSON configuration file.
+Lines starting with # are comments and are ignored.
+Missing or invalid values fall back to safe defaults, and a message is shown.
+Unknown keys are ignored.
+
+Example:
+  # my config
+  {
+    "seed": 42,
+    "difficulty": "normal"
+  }

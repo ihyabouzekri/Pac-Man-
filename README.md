@@ -316,11 +316,11 @@ check it for more details about this part
 
 ## Packaging and Deployment
 
-- The game is packaged and published on a public platform (itch.io / Steam) as a **free, unlisted/private build**.
+- The game is packaged and published on a public platform (itch.io) as a **free, private build**.
 - The packaged game is fully functional and includes minimal in-package instructions (controls, options, configuration).
 - The **packaging script/spec** is at the root of this repository, so the package can be regenerated during peer review.
 
-> Add the link to your build and the exact packaging command.
+Link to download the Game: (https://ibouzekr.itch.io/pac-maaaaan)
 
 ---
 
@@ -329,11 +329,7 @@ check it for more details about this part
 ### References
 
 - [The Pac-Man Dossier](https://pacman.holenet.info/): in-depth description of the original game's mechanics and ghost behavior
-- [Pac-Man (Wikipedia)](https://en.wikipedia.org/wiki/Pac-Man): history and background
 - [pygame-ce documentation](https://pyga.me/docs/)
-- [uv documentation](https://docs.astral.sh/uv/)
-- [PEP 8](https://peps.python.org/pep-0008/) and [PEP 257](https://peps.python.org/pep-0257/): style and docstring conventions
-- [flake8](https://flake8.pycqa.org/) and [mypy](https://mypy.readthedocs.io/): linting and static typing
 - [itch.io documentation](https://itch.io/docs/): publishing and packaging
 - Documentation of the assigned A-Maze-ing package
 
